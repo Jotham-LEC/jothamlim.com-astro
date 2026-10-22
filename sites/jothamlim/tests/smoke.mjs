@@ -1,10 +1,13 @@
-// jothamlim.com's smoke steps (tests/smoke.mjs runs them): console errors,
+// jothamlim.com's smoke steps (`npm run smoke`, against `astro preview` on PREVIEW_URL, else :4331): console errors,
 // theme toggle, code-block chrome, the Pagefind palette, Explorer folders, the
 // graph, the keys card, heading anchors, the notes stream and the 404's
 // suggestions, with screenshots.
-export const ignoreError = (url, text) => text.includes('404') && url.includes('/essays/being-personal');
+import { fileURLToPath } from 'node:url';
+import { smoke } from '../../../packages/garden/tests/smoke.mjs';
 
-export async function run({ page, BASE, check, shots }) {
+const ignoreError = (url, text) => text.includes('404') && url.includes('/essays/being-personal');
+
+async function run({ page, BASE, check, shots }) {
   await page.goto(`${BASE}/essays/being-personal-in-the-workplace`, { waitUntil: 'networkidle' });
   await page.screenshot({ path: `${shots}/essay-light.png`, fullPage: false });
   check('essay renders h1', (await page.locator('main h1').textContent())?.includes('Being Personal'));
@@ -130,3 +133,10 @@ export async function run({ page, BASE, check, shots }) {
   check('drawer opens on mobile', await page.evaluate(() => document.body.classList.contains('nav-open')));
   await page.screenshot({ path: `${shots}/mobile-drawer.png` });
 }
+
+await smoke({
+  base: process.env.PREVIEW_URL ?? 'http://localhost:4331',
+  shots: fileURLToPath(new URL('../../../DEV_FILES/jothamlim/screenshots', import.meta.url)),
+  run,
+  ignoreError,
+});

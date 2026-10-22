@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const dist = path.resolve(__dirname, '../sites/jothamlim/dist');
+const dist = path.resolve(__dirname, '../dist');
 const built = fs.existsSync(path.join(dist, 'index.html'));
 if (!built) console.warn('dist/ is missing: run `npm run build:jothamlim` first; the build tests are skipped.');
 const read = (file: string) => fs.readFileSync(path.join(dist, file), 'utf8');

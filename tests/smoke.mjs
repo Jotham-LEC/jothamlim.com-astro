@@ -6,7 +6,7 @@
 // suggestions, and the drawer below lg, with and without JavaScript. With
 // screenshots.
 import { fileURLToPath } from 'node:url';
-import { smoke } from '../../../packages/garden/tests/smoke.mjs';
+import { smoke } from '../garden/tests/smoke.mjs';
 
 const ignoreError = (url, text) => text.includes('404') && url.includes('/essays/being-personal');
 
@@ -263,7 +263,7 @@ async function run({ page, BASE, check, shots }) {
 
 await smoke({
   base: process.env.PREVIEW_URL ?? 'http://localhost:4331',
-  shots: fileURLToPath(new URL('../../../DEV_FILES/jothamlim/screenshots', import.meta.url)),
+  shots: fileURLToPath(new URL('../DEV_FILES/screenshots', import.meta.url)),
   run,
   ignoreError,
 });

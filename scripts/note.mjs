@@ -14,7 +14,7 @@ if (!text) {
 const now = new Date();
 const pad = (n) => String(n).padStart(2, '0');
 const id = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
-const file = fileURLToPath(new URL(`../sites/jothamlim/src/content/notes/${id}.md`, import.meta.url));
+const file = fileURLToPath(new URL(`../src/content/notes/${id}.md`, import.meta.url));
 if (existsSync(file)) {
   console.error(`${id}.md exists already: wait a minute, or add to it.`);
   process.exit(1);

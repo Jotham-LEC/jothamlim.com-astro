@@ -1,7 +1,7 @@
 // @ts-check
 // Relative paths, not @garden/@site: this file is what sets Vite up, so the
 // tsconfig aliases do not exist yet when it loads.
-import { gardenConfig } from '../../packages/garden/config.mjs';
+import { gardenConfig } from './garden/config.mjs';
 import { site } from './src/site.config.ts';
 
 export default gardenConfig({ root: new URL('.', import.meta.url), site });

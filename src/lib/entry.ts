@@ -36,11 +36,6 @@ export type SiteEntry = {
   /** A post's type, in a collection with `types` (notes). */
   type: string | null;
   category: string | null;
-  series: string | null;
-  part: number | null;
-  /** A quote note's quote and who said it. */
-  quote: string | null;
-  cite: string | null;
 };
 
 /** A site's rule for an entry's address: `urlOf(collection, id)`. */
@@ -108,10 +103,6 @@ export function toSiteEntry({ collection, id, data, body, rendered }: RawEntry, 
     order: asNumber(data.order),
     type: types ? (asString(data.type) ?? Object.keys(types)[0] ?? null) : null,
     category: asString(data.category),
-    series: asString(data.series),
-    part: asNumber(data.part),
-    quote: asString(data.quote),
-    cite: asString(data.cite),
   };
 }
 
@@ -119,11 +110,11 @@ export function toSiteEntry({ collection, id, data, body, rendered }: RawEntry, 
 const CREDIT_LINE = 'This article first appeared';
 
 /**
- * What an entry is about, for the head, llms.txt and a listing's cards: its `seo.description`, its `description`, a
- * quote post's quote, else the body's first paragraph (past a column's credit line, unless `skipCreditLine` is false).
+ * What an entry is about, for the head, llms.txt and a listing's cards: its `seo.description`, its `description`,
+ * else the body's first paragraph (past a column's credit line, unless `skipCreditLine` is false).
  */
 export function descriptionOf(entry: SiteEntry, { skipCreditLine = true } = {}): string | null {
-  const own = entry.seo.description ?? entry.description ?? entry.quote;
+  const own = entry.seo.description ?? entry.description;
   if (own) return own;
   const first = entry.paragraphs[0] ?? null;
   if (skipCreditLine && first !== null && first.startsWith(CREDIT_LINE))

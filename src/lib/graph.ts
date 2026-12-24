@@ -1,5 +1,5 @@
-// The site as a graph: every published page is a node, every wiki link, file
-// link or Markdown link from one body to another page an edge. /graph.json and the
+// The site as a graph: every published page is a node, every wiki link or
+// Markdown link from one body to another page an edge. /graph.json and the
 // rail's "Linked from" both read it, so they always agree.
 import { indexByUrl, isSectionPage, keyOf, type SiteEntry } from './entry.ts';
 import { linkedPages } from './links.ts';
@@ -9,6 +9,12 @@ import type { LinkIndex } from './linkIndex.ts';
 
 export type GraphNode = { id: string; title: string; url: string; section: string; section_title: string };
 export type Graph = { nodes: GraphNode[]; links: { source: string; target: string }[] };
+
+/** Each section's colour token (`graphColour`), by collection, for scripts/graph.ts. */
+export const graphColours = (site: SiteConfig): Record<string, number> =>
+  Object.fromEntries(
+    Object.entries(site.collections).flatMap(([handle, c]) => (c.graphColour ? [[handle, c.graphColour]] : [])),
+  );
 
 export function buildGraph(live: SiteEntry[], site: SiteConfig, index: LinkIndex): Graph {
   const urls = indexByUrl(live);

@@ -68,10 +68,9 @@ function checkRedirects({ site, urls, pathProblem }: Context): string[] {
 function checkLinks({ live, index, pathProblem }: Context): string[] {
   const problems: string[] = [];
   for (const page of live) {
-    const body = page.body + '\n\n' + (page.quote ?? '');
-    for (const title of wikiLinksIn(body))
+    for (const title of wikiLinksIn(page.body))
       if (!resolveTitle(index, title)) problems.push(`${where(page)}: [[${title}]] names no published page.`);
-    for (const target of localTargets(body)) {
+    for (const target of localTargets(page.body)) {
       const problem = pathProblem(decodeURIComponent(target.split(/[?#]/)[0]!));
       if (problem) problems.push(`${where(page)}: ${problem}`);
     }

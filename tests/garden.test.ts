@@ -81,7 +81,7 @@ const raws: RawEntry[] = [
   {
     collection: 'essays',
     id: 'older',
-    data: { title: 'Older Essay', date: new Date('2023-01-02T00:00:00Z'), series: 's', part: 1 },
+    data: { title: 'Older Essay', date: new Date('2023-01-02T00:00:00Z') },
     body: 'Hello world, see [Other Page](https://other.test/other-page).',
   },
   {
@@ -90,8 +90,6 @@ const raws: RawEntry[] = [
     data: {
       title: 'Newer',
       date: new Date('2024-05-06T00:00:00Z'),
-      series: 's',
-      part: 2,
       seo: { canonical: 'https://x.test/n' },
     },
     body: '',
@@ -113,7 +111,7 @@ const at = (url: string) => live.find((e) => e.url === url)!;
 describe('entries', () => {
   it('get their address from the site rule and their fields from the front matter', () => {
     expect(at('/').collection).toBe('pages');
-    expect(at('/essays/older')).toMatchObject({ title: 'Older Essay', series: 's', part: 1, type: null });
+    expect(at('/essays/older')).toMatchObject({ title: 'Older Essay', type: null });
     expect(live.map((e) => e.id)).not.toContain('draft');
     expect([urlOf('pages', 'home'), urlOf('pages', 'about'), urlOf('essays', 'x'), urlOf('problems', 'spam')]).toEqual([
       '/',
@@ -129,7 +127,7 @@ describe('entries', () => {
       date: new Date('2024-01-01'),
     });
   });
-  it('describe themselves: seo, description, quote, else the first paragraph past a credit line', () => {
+  it('describe themselves: seo, description, else the first paragraph past a credit line', () => {
     const column = (data: Record<string, unknown>) =>
       toSiteEntry(
         {
@@ -256,9 +254,8 @@ describe('links and the graph', () => {
 });
 
 describe('pager, breadcrumbs, info, outline', () => {
-  it('pages through a series by part, and nothing else', () => {
-    expect(pager(at('/essays/older'), live, site).next?.id).toBe('newer');
-    expect(pager(at('/essays/newer'), live, site).previous?.id).toBe('older');
+  it('pages through a stream of posts by date, and nothing else', () => {
+    expect(pager(at('/essays/older'), live, site)).toEqual({ previous: null, next: null });
     expect(pager(at('/about'), live, site)).toEqual({ previous: null, next: null });
     // A collection with `types` is a stream of posts, paged by date.
     const notes = ['2024-01-01', '2024-02-01'].map((date, i) =>
@@ -267,7 +264,7 @@ describe('pager, breadcrumbs, info, outline', () => {
     expect(pager(notes[0]!, notes, posts).next?.id).toBe('n1');
     expect(pager(notes[0]!, notes, site)).toEqual({ previous: null, next: null });
   });
-  it('pages through a collection grouped by category in the Explorer order, across categories, a series by part', () => {
+  it('pages through a collection grouped by category in the Explorer order, across categories', () => {
     const wiki: SiteConfig = {
       ...site,
       collections: {
@@ -287,8 +284,8 @@ describe('pager, breadcrumbs, info, outline', () => {
         ['beta', { title: 'Beta', category: 'b' }],
         ['zulu', { title: 'Zulu', category: 'b', order: 1 }],
         ['loose', { title: 'Loose' }],
-        ['part-2', { title: 'Part 2', category: 'a', series: 'p', part: 2 }],
-        ['part-1', { title: 'Part 1', category: 'a', series: 'p', part: 1 }],
+        ['part-2', { title: 'Part 2', category: 'a' }],
+        ['part-1', { title: 'Part 1', category: 'a' }],
       ] as [string, Record<string, unknown>][]
     ).map(([id, data]) => toSiteEntry({ collection: 'wiki', id, data }, wiki));
     const walk = (id: string) => {
@@ -299,7 +296,7 @@ describe('pager, breadcrumbs, info, outline', () => {
       );
       return [previous?.id ?? null, next?.id ?? null];
     };
-    // B (Zulu by its order, then A–Z), then A, then Other; a series' first and last parts lead on to the walk.
+    // B (Zulu by its order, then A–Z), then A (A–Z), then Other.
     expect(['zulu', 'beta', 'alpha', 'part-1', 'part-2', 'loose'].map(walk)).toEqual([
       [null, 'beta'],
       ['zulu', 'alpha'],

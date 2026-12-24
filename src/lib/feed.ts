@@ -10,9 +10,6 @@ import { absolute, type SiteConfig } from './site.ts';
 /** What a feed reads off `garden()`: the published entries and each one's rendered body. */
 type FeedContext = { live: SiteEntry[]; htmlOf: (entry: SiteEntry) => Promise<string> };
 
-const escapeHtml = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
 /** Site-relative `href`, `src` and `srcset` made absolute, and `#x` links pointed at the page (`pageUrl#x`). */
 export function fullUrls(html: string, siteUrl: string, pageUrl: string): string {
   const base = siteUrl.replace(/\/$/, '');
@@ -28,15 +25,9 @@ export const pageOnly = (html: string): string =>
     .replace(/<img\b[^>]*\bclass="[^"]*\bwiki-logo-dark\b[^"]*"[^>]*>/g, '')
     .replace(/<button\b[^>]*\bclass="[^"]*\bcode-block-copy\b[^"]*"[^>]*>[\s\S]*?<\/button>/g, '');
 
-/** A feed item's body: a quote note's quote, then the page's text. */
+/** A feed item's body: the page's text, with full addresses. */
 async function feedBody(page: SiteEntry, site: SiteConfig, { htmlOf }: FeedContext): Promise<string> {
-  const parts: string[] = [];
-  if (page.quote) {
-    const cite = page.cite ? `<p>— ${escapeHtml(page.cite)}</p>` : '';
-    parts.push(`<blockquote>\n<p>${escapeHtml(page.quote)}</p>${cite}\n</blockquote>`);
-  }
-  parts.push(pageOnly(await htmlOf(page)));
-  return fullUrls(parts.join('\n'), site.url, absolute(site.url, page.url));
+  return fullUrls(pageOnly(await htmlOf(page)), site.url, absolute(site.url, page.url));
 }
 
 /** A feed's options for @astrojs/rss: the whole site (every dated collection) or one section, 20 newest first. */

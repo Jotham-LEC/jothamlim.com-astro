@@ -2,7 +2,8 @@
 // An entry's page inside the site shell: breadcrumbs, title, outline, body, pager and the rail.
 // Slots: default (the rendered body), `body` (markup in place of it), `before-body` and `after-body` (inside the
 // text), `after-title`, `after-article`, and `head` (into the <head>).
-import { garden, site, type AstroEntry } from '../lib/load.ts';
+import { garden, type AstroEntry } from '../lib/load.ts';
+import { site } from '../site.config.ts';
 import { pageInfo } from '../lib/pageInfo.ts';
 import { backlinks } from '../lib/graph.ts';
 import { pager } from '../lib/pager.ts';
@@ -33,7 +34,6 @@ const entries = toc(headings, extraHeadings);
 const neighbours = pager(page, live, site);
 const linked = backlinks(graph, page);
 const updated = page.updated ?? page.date;
-const section = info.section ? (site.collections[info.section]?.title ?? info.section) : null;
 ---
 
 <Layout
@@ -45,7 +45,7 @@ const section = info.section ? (site.collections[info.section]?.title ?? info.se
   <slot name="head" slot="head" />
   {!info.isHome && <Breadcrumbs url={path} />}
 
-  <div data-pagefind-body data-pagefind-meta={section ? `section:${section}` : undefined}>
+  <div data-pagefind-body data-pagefind-meta={info.sectionTitle ? `section:${info.sectionTitle}` : undefined}>
     <PageHeader title={page.title} eyebrow={info.eyebrow} source={info.source} sourceDate={info.sourceDate} />
     <slot name="after-title" />
     <Outline entries={entries} variant="details" />

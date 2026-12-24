@@ -10,6 +10,8 @@ import type { SiteConfig } from './site.ts';
 
 export type PageInfo = {
   section: string | null;
+  /** The section's title (`Essays`), for the search index. */
+  sectionTitle: string | null;
   feedTitle: string | null;
   feedUrl: string | null;
   isNote: boolean;
@@ -38,6 +40,7 @@ export function pageInfo(entry: SiteEntry, site: SiteConfig): PageInfo {
   const minutes = text !== '' ? readTime(text) : null;
   return {
     section,
+    sectionTitle: section ? (site.collections[section]?.title ?? section) : null,
     feedTitle: feed?.title ?? null,
     feedUrl: feed?.url ?? null,
     isNote: site.collections[entry.collection]?.types !== undefined,

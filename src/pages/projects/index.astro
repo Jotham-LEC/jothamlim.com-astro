@@ -44,11 +44,7 @@ const meta = (page: (typeof projects)[number]['page']) =>
   [page.data.client, year(page.data.date)].filter(Boolean).join(' · ');
 ---
 
-<Entry
-  entry={landing}
-  headings={headings}
-  extraHeadings={sections.map((s) => ({ level: 2, id: s.id, text: s.title }))}
->
+<Entry entry={landing} headings={headings} extraHeadings={sections.map((s) => ({ level: 2, id: s.id, text: s.title }))}>
   <Content />
   <Fragment slot="after-body">
     <nav class="not-prose mt-6" aria-label="Kinds of work">

@@ -231,56 +231,6 @@
     @apply bg-accent/20 rounded-xs px-[0.1em] text-inherit;
   }
 
-  /* Hover previews of links in the page's text (desktop): a card that fades
-       in, holds a readable column and scrolls without scrolling the page. */
-  .popover {
-    @apply rounded-site border-rule-strong bg-bg fixed z-50 w-136 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain border p-6 shadow-2xl;
-    max-height: min(30rem, 70vh);
-    transform-origin: top left;
-    animation: popover-in 0.1s ease-out;
-  }
-
-  @keyframes popover-in {
-    from {
-      opacity: 0;
-      transform: translateY(4px) scale(0.98);
-    }
-  }
-
-  .popover .prose {
-    @apply text-base;
-  }
-
-  /* The previewed page's title, set as its h1 is, without being one. */
-  .popover-title {
-    @apply text-heading font-heading text-2xl font-extrabold tracking-tight text-balance;
-  }
-
-  /* Another site's card: its host, the full address, and a word that it leaves. */
-  .popover-host {
-    @apply text-accent text-xs font-semibold tracking-wider uppercase;
-  }
-
-  .popover-url {
-    @apply text-heading mt-2 text-sm break-all;
-  }
-
-  .popover-note {
-    @apply text-muted mt-2 text-sm;
-  }
-
-  /* A link whose preview is on its way. */
-  a.is-previewing {
-    cursor: progress;
-    animation: previewing 0.6s ease-in-out infinite alternate;
-  }
-
-  @keyframes previewing {
-    to {
-      opacity: 0.45;
-    }
-  }
-
   /* ── Print ─────────────────────────────────────────────────────── */
 
   @media print {

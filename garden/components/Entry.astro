@@ -57,7 +57,7 @@ const section = info.section ? (site.collections[info.section]?.title ?? info.se
     data-pagefind-body={searchable ? '' : undefined}
     data-pagefind-meta={searchable && section ? `section:${section}` : undefined}
   >
-    <PageHeader title={page.title} eyebrow={info.eyebrow} source={info.source} sourceDate={info.sourceDate} popover />
+    <PageHeader title={page.title} eyebrow={info.eyebrow} source={info.source} sourceDate={info.sourceDate} />
     <slot name="after-title" />
     <Outline entries={entries} variant="details" />
 
@@ -66,7 +66,7 @@ const section = info.section ? (site.collections[info.section]?.title ?? info.se
         <slot name="body" />
       </article>
     ) : (
-      <Prose as="article" data-popover>
+      <Prose as="article">
         <slot name="before-body" />
         <slot />
         <slot name="after-body" />

@@ -171,7 +171,7 @@ async function run({ page, BASE, check, shots }) {
   await page.keyboard.press('Escape');
   check('escape closes the palette', !(await page.locator('#palette').evaluate((d) => d.open)));
 
-  // Heading anchor + callout + popover markup on home
+  // Heading anchor + callout on home
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   check('home callout', (await page.locator('.callout-note .callout-title').textContent()) === 'About Me');
   check('heading anchors', (await page.locator('main h2 a.anchor').count()) > 0);

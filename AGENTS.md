@@ -132,7 +132,7 @@ from `lib/seo.ts`.
 | ⌘K search (Pagefind), the Ctrl+K hint | `palette.ts`, `pagefind.ts` | Palette (NotFound uses pagefind too) |
 | progress bar, scroll position | `progress.ts` | Statusline |
 | scroll spy | `outline.ts` | Outline |
-| hover previews, zoom, heading links, code copy | `popovers.ts`, `zoom.ts`, `heading-links.ts`, `code-copy.ts` | Prose |
+| zoom, heading links, code copy | `zoom.ts`, `heading-links.ts`, `code-copy.ts` | Prose |
 | the local graph (d3-force) | `graph.ts` | Rail, so d3 ships only on rail pages |
 
 Styles: `tokens.css` is the only file with a colour (`light-dark()` values;
@@ -210,7 +210,7 @@ integration), so `src/pages/` holds only the site's own views. Each reads
   by a `<script>` in the component that owns the markup. `init<Name>()`
   only finds the markup and binds the listeners; the handlers are
   module-level functions, over one small state object where they share
-  one (`palette.ts` `Palette`, `popovers.ts` `Previews`,
+  one (`palette.ts` `Palette`,
   `graph.ts` `Pointer`, `outline.ts` `Outline`), or over the element
   (`explorer.ts`). Talk to another
   component through the platform (`showModal()`, `hidePopover()`).

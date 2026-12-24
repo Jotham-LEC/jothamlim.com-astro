@@ -1,8 +1,8 @@
 # jothamlim.com
 
 The source of [jothamlim.com](https://jothamlim.com): an [Astro](https://astro.build)
-site, the owner's digital garden. `garden/` is the layer that makes it one
-(Explorer, wiki links, backlinks, graph, search); `src/` is the site.
+site, the owner's digital garden (Explorer, wiki links, backlinks, graph,
+search). Everything is in `src/`; AGENTS.md maps it.
 
 ## Quick start
 

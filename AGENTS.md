@@ -11,36 +11,30 @@ listed under "What is custom".
 
 The owner's business site, cothinking.com.my, began in the same repository
 (`cothinking-astro`, archived) and is now its own, `cothinking.com.my-astro`,
-with its own copy of `garden/`: a fix wanted on both is made in both.
+which still keeps the shared layer in its own `garden/`. This site has
+folded its copy into `src/` and dropped what only that site used, so the
+two have diverged: a fix wanted on both is made in both, by hand.
 
 ## Map
 
 ```
-package.json           one package: the scripts, Astro and the garden's dependencies
-astro.config.mjs       gardenConfig(...) with the site's config
+package.json           one package: the scripts, Astro and its dependencies
+astro.config.mjs       the Astro config: the Markdown pipeline, the fonts, the sitemap, Pagefind, the redirects
 wrangler.jsonc         the Worker
-.pages.yml             Pages CMS: the collections and their fields, the body a Markdown code editor (garden/tests/pages-cms.test.ts keeps it in step)
-garden/                the garden layer: code that does not know the site (it reads `@site/site.config.ts`)
-  config.mjs           gardenConfig({ root, site }): the Astro config
-  content.ts           the schema pieces: base(image), dated, loader (content.config.ts imports it as @garden/content.ts)
-  lib/                 the garden layer, plain TypeScript (tests cover it): see "How a page is built"
-  lib/markdown/        the remark/rehype plugins and the Shiki transformer
-  routes/              the garden's routes (404, feed, graph, llms, robots, share cards), injected by config.mjs
-  components/          21 .astro components; layouts/Layout.astro is the shell
-  scripts/             one TypeScript module per client behaviour, each imported by the component that owns the markup
-  styles/              tokens.css (the only colours), shell.css (the grid and its states), components.css, site.css
-  assets/              fonts (woff2 for the pages, ttf for the cards), icons (SVG components), portrait.jpg (the header, the share cards)
-  tests/               markdown, garden (the lib on a made-up site), site (the real site), tokens, pages-cms
-src/                   the site
+.pages.yml             Pages CMS: the collections and their fields, the body a Markdown code editor (tests/pages-cms.test.ts keeps it in step)
+src/
   site.config.ts       the site: name, URL, collections, navigation, redirects, SEO, GTM (`satisfies SiteConfig`)
-  content.config.ts    the collections' schemas (zod, strict)
+  content.config.ts    the collections' schemas (zod, strict): the base fields, the seo block, the loader, each collection
   content/<collection>/<id>.md   the pages
-  assets/              icons, and media/: the pictures the content embeds (Astro optimises them all)
-  pages/               the site's own routes: one file per view, [slug].astro for the plain pages (the garden's are injected)
-  components/          the site's own views; styles/site.css imports the garden's and adds its @source folders
-  lib/                 the site's own helpers on Astro entries (listing.ts, the archives' order, and projects.ts, the AI labels)
+  lib/                 plain TypeScript (tests cover it): see "How a page is built"
+  lib/markdown/        the remark/rehype plugins and the Shiki transformer
+  pages/               one file per address: the views, [slug].astro for the plain pages, the 404, feeds, graph.json, llms.txt, robots.txt and share cards
+  components/          the .astro components; layouts/Layout.astro is the shell
+  scripts/             one TypeScript module per client behaviour, each imported by the component that owns the markup
+  styles/              site.css (Tailwind and its @source folders), tokens.css (the only colours), shell.css (the grid and its states), components.css
+  assets/              fonts (woff2 for the pages, ttf for the cards), icons (SVG components), portrait.jpg (the header, the share cards), media/ (the pictures the content embeds; Astro optimises them all)
 public/                what is served as is: PDFs and their previews, the SVG diagram pairs, favicons, _headers, and /media/profile-400.jpg (a stable URL for the JSON-LD and the home page)
-tests/                 build.test.ts (reads the build: dist/), smoke.mjs (Playwright against the preview)
+tests/                 markdown, garden (the lib on a made-up site), site (the real site), tokens, pages-cms; build.test.ts (reads dist/); smoke.mjs (Playwright against the preview)
 scripts/               snapshot.mjs and diff-snapshot.mjs: compare two builds page by page; note.mjs: `npm run note "Text"`
 ```
 
@@ -48,59 +42,59 @@ scripts/               snapshot.mjs and diff-snapshot.mjs: compare two builds pa
 
 `src/pages/essays/[slug].astro` gets the entry with Astro's
 `getCollection`/`render` and hands it to `<Entry entry={entry}>`
-(`garden/components/Entry.astro`: breadcrumbs, title, outline, body, pager,
+(`components/Entry.astro`: breadcrumbs, title, outline, body, pager,
 rail), which renders inside `layouts/Layout.astro` (the shell) with the head
 from `lib/seo.ts`.
 
-- **The garden's model** is `lib/entry.ts`: every content entry becomes a
+- **The model** is `lib/entry.ts`: every content entry becomes a
   `SiteEntry` (address, title, dates, body, the opening paragraphs, and the
-  fields the garden reads, `null` where a site has none) through `toSiteEntry`.
+  fields lib reads, `null` where an entry has none) through `toSiteEntry`.
   `lib/load.ts` `garden()` loads them once per build: `live` (published),
   `siteEntryOf(astroEntry)`, `explorer`, `graph`, `htmlOf()`. `SiteEntry` stays
-  inside `lib/` and the garden's components: **a site's view works on Astro
+  inside `lib/` and the shared components (Entry, Layout, Rail…): **a view works on Astro
   entries** (`CollectionEntry<'x'>`, `entry.data.*`; any collection's is
   `AstroEntry`, `lib/load.ts`), gets an address from
   `urlOf(entry)` (`lib/load.ts`), and hands the entry to `<Entry entry>` or
-  `<Layout entry>`, which look up the rest; no site view awaits `garden()`
-  (a site's feed endpoint does, to hand it to `lib/feed.ts`).
+  `<Layout entry>`, which look up the rest; no view awaits `garden()`
+  (the feed endpoints do, to hand it to `lib/feed.ts`).
   `descriptionOf(entry)` (`lib/entry.ts`) is what a page is about everywhere:
   the head, the share card, llms.txt and listing cards. A view gets it with
   `describeEntry(entry)` (`lib/load.ts`), the one bridge from an Astro entry to
   its SiteEntry, since the opening paragraphs exist only there; for order it
   sorts on `entry.data` (`order`, the title with `naturalCompare`).
-- **The site's config is imported, never passed.** A site's views import
-  `site` from `@site/site.config.ts` (with its literal types); the garden's
-  components and routes import `site` from `lib/load.ts` (the same object,
-  typed `SiteConfig`); `lib/` functions take it as a parameter.
-- **A site tells the garden two things**, the only `@site` imports the
-  garden makes: `src/site.config.ts` (the config) and `src/styles/site.css`.
-  `garden()` loads every collection the config lists. `lib/site.ts` types the
-  config; a collection's `landing` makes it a section under that page (its
+- **The config is imported from one place**, `site.config.ts`, by every
+  component, page and the Astro config; `lib/` functions take it as a
+  parameter (typed `SiteConfig`, `lib/site.ts`), so the tests can hand them a
+  made-up site. `garden()` loads every collection the config lists. A
+  collection's `landing` makes it a section under that page (its
   pages live at `/<landing>/<id>`), `article`, `feed`, `order`, `explorer`
   (`all`, `by-year`, `by-category`, `none`), `categories`, `types` (a
   collection with types is a stream of posts: paged by date, no "last
   updated") and `graphColour` say the rest. A `by-category` collection's pages go by
   `order`, then A–Z, within each category, and the pager walks them in that
-  order (a series by `part`, then on). The garden names one collection, `pages`
+  order. One collection is named in code, `pages`
   (the plain pages: `pages/home` is `/`, a landing page is a `pages` entry,
   the palette lists them first); every other one is the config's.
 - **Addresses** come from `makeUrlOf(site)` (`lib/entry.ts`): `pages/home` is
   `/`, a page is `/<id>`, any other entry `/<landing>/<id>`. It is pure, so the
   Astro config and the tests use it too. `[[wiki links]]` resolve against the
   link index (`lib/linkIndex.ts` `linkIndex`: lower-cased title → path)
-  scanned off the site's `src/content` with
+  scanned off `src/content` with
   Astro's own front-matter reader (`lib/scan.ts` `siteIndex`): once per build,
-  on every render in `astro dev`. A build reads only its own site: a page on
-  the other site is linked by its full address, as any other site is, and
+  on every render in `astro dev`. The scan exists because the Markdown
+  plugins are set up with the Astro config, before the collections load. A
+  page on the other site is linked by its full address, as any other site is, and
   nothing checks that it exists. `garden()` builds the graph from the same
   index; the content check builds its own from the raw files. The sitemap lists what `inSitemap` (`seo.ts`)
   allows, as llms.txt does.
-- **The Markdown pipeline** (`lib/markdown/index.ts`, in `config.mjs`): remark
+- **The Markdown pipeline** (`lib/markdown/index.ts`, in `astro.config.mjs`): remark
   `wiki-links`; rehype `external-links`, `clean-heading-ids` (GitHub-style, emoji
   cleaned; Astro keeps them), `callouts`, `excerpt` (the first paragraphs, for
   descriptions), `heading-anchors` (the icon is CSS). Astro does the rest:
   GFM, Shiki in both themes inside the chrome `shiki-code-block.ts` draws, raw
-  HTML, images, `headings`.
+  HTML, images, `headings`. `astro.config.mjs` sets `markdown.processor: unified()`
+  instead of Astro 7's default Sätteri, because these are remark
+  and rehype plugins.
 - **Panels and dialogs** are the platform's: the Explorer is
   `<aside id="explorer" popover>` (a drawer the header's `popovertarget`
   button opens, light-dismissed, no JS needed; the sticky column from lg:
@@ -110,18 +104,7 @@ from `lib/seo.ts`.
   The header's last `navigation.header` link is its one filled call to
   action; a WhatsApp link would be a green one. The status line's mode is CSS (READER from
   `html[data-hide-explorer]`, SEARCH from `body:has(#palette[open])`).
-- **Aliases and processor.** `@site/*` and `@garden/*` come from
-  `tsconfig.json` `paths` (`@site/*` → `src/*`, `@garden/*` → `garden/*`),
-  which Astro turns into Vite aliases
-  (https://docs.astro.build/en/guides/imports/#aliases). So a garden file
-  imports the site's config without knowing where it is, and
-  `content.config.ts` can import `@garden/content.ts` and `site.css` can
-  `@import '@garden/styles/site.css'`. The aliases exist once Vite is set
-  up, so the files that set it up use relative paths: `astro.config.mjs` (to
-  `garden/config.mjs` and `src/site.config.ts`) and what `site.config.ts`
-  imports. `config.mjs` sets `markdown.processor: unified()`
-  instead of Astro 7's default Sätteri, because the plugins above are remark
-  and rehype plugins.
+- **Imports are relative paths**; there are no aliases.
 - **Never use `Astro.url`** for a page's address: `build.format: 'file'`
   makes it `/x.html`. Pass `path`.
 
@@ -143,16 +126,14 @@ component writes (plugins' output, raw HTML in content, what the scripts
 build). The share cards read their four colours off `tokens.css`
 (`lib/cardColours.ts`; `tests/tokens.test.ts` guards the lines' shape).
 
-### Injected routes
+### The generated files
 
-`config.mjs` adds these (Astro's `injectRoute`, from an inline
-integration), so `src/pages/` holds only the site's own views. Each reads
-`garden()`, so `@site` is the site being built.
+Besides the views, `src/pages/` holds these pages and endpoints.
 
-| Address | File (`garden/routes/`) | What |
+| Address | File (`src/pages/`) | What |
 | --- | --- | --- |
 | `/404` | `404.astro` | the 404 page (`components/NotFound.astro`), which `wrangler.jsonc` serves for a missing page |
-| `/feed.xml` | `feed.xml.ts` | the site feed, every dated collection (`lib/feed.ts`); a section's feed is the site's own file |
+| `/feed.xml` | `feed.xml.ts` | the site feed, every dated collection (`lib/feed.ts`); a section's feed is `<section>/feed.xml.ts` |
 | `/graph.json` | `graph.json.ts` | the pages and links the rail's graph draws (`lib/graph.ts`) |
 | `/llms.txt` | `llms.txt.ts` | the site for language models (`lib/textFiles.ts`) |
 | `/og.png` | `og.png.ts` | the home page's share card (`lib/ogCard.ts`) |
@@ -191,7 +172,7 @@ integration), so `src/pages/` holds only the site's own views. Each reads
 - **A front-matter field**: the collection's schema in `content.config.ts`;
   views read `entry.data.<field>`; and its field in `.pages.yml` (a choice
   from `site.config.ts` listed there too: the test says when it is not). A
-  field the garden should read goes into `SiteEntry` and
+  field lib should read goes into `SiteEntry` and
   `toSiteEntry`.
 - **A collection**: a schema in `content.config.ts`, its collection in
   `.pages.yml`, its entry in
@@ -267,7 +248,7 @@ policy, a permissions policy, and a CSP that leaves scripts alone:
 
 | Term | Meaning |
 | --- | --- |
-| **SiteEntry** | The garden's own shape for any entry of the site: address, title, dates, body, opening paragraphs and the fields the garden reads (`lib/entry.ts`). |
+| **SiteEntry** | lib's own shape for any entry of the site: address, title, dates, body, opening paragraphs and the fields lib reads (`lib/entry.ts`). |
 | **AstroEntry** | `CollectionEntry<CollectionKey>`: an entry as Astro returns it, from any collection; what the site's views hold and hand to `<Entry>`/`<Layout>` (`lib/load.ts`). |
 | **`garden()`** | The one thing a component awaits: the published entries, the Explorer and the graph, built once per build (`lib/load.ts`). |
 | **`live`** | `garden().live`: the published entries (no `draft: true`), the ones a reader can see. |
@@ -280,7 +261,7 @@ policy, a permissions policy, and a CSP that leaves scripts alone:
 
 ## What is custom, and deviations
 
-Custom: `lib/*` (the garden layer), the Markdown plugins, the scripts, the
+Custom: `lib/*`, the Markdown plugins, the scripts, the
 satori share cards, the smoke tests, the snapshot scripts. Native: content
 collections, `render()`, `getStaticPaths`/`paginate`, endpoints, `redirects`
 (meta-refresh pages, status 200, by the owner's choice), the fonts API, `<Image>`, Shiki,

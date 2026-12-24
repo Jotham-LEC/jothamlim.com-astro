@@ -27,7 +27,7 @@ type CollectionConfig = {
   categories?: Record<string, string>;
   /** Post types (an entry's `type`), handle → title, the first the default. A collection with types is a stream of posts, like notes: its pages are paged by date and print no "last updated". */
   types?: Record<string, string>;
-  /** The graph's colour for the pages: `--site-graph-<n>` (garden/styles/tokens.css); 5 otherwise, as the site's own pages. */
+  /** The graph's colour for the pages: `--site-graph-<n>` (src/styles/tokens.css); 5 otherwise, as the site's own pages. */
   graphColour?: 1 | 2 | 3 | 4 | 5;
 };
 
@@ -46,7 +46,7 @@ export type SiteConfig = {
   footerText: string;
   collections: Record<string, CollectionConfig>;
   navigation: { explorer: NavItem[]; header: NavItem[] };
-  /** Old addresses and where they go: Astro writes each as a meta-refresh page (garden/config.mjs). */
+  /** Old addresses and where they go: Astro writes each as a meta-refresh page (astro.config.mjs). */
   redirects?: Record<string, string>;
   /** The owner's other site (the portfolio links it). */
   otherSite: { name: string; url: string };

@@ -2,9 +2,9 @@
 // helpers, the Explorer, the graph, the pager, breadcrumbs, the head model
 // and the generated text files.
 import { describe, expect, it } from 'vitest';
-import { breadcrumbs, parents } from '../lib/breadcrumbs.ts';
-import { check } from '../lib/check.ts';
-import { badge, day, longDate, year } from '../lib/dates.ts';
+import { breadcrumbs, parents } from '../src/lib/breadcrumbs.ts';
+import { check } from '../src/lib/check.ts';
+import { badge, day, longDate, year } from '../src/lib/dates.ts';
 import {
   sortNewestFirst,
   groupByYear,
@@ -15,20 +15,20 @@ import {
   toSiteEntry,
   makeUrlOf,
   type RawEntry,
-} from '../lib/entry.ts';
-import { fullUrls, pageOnly } from '../lib/feed.ts';
-import { groupByCategory, explorerRows, headerLinks, markCurrent, menu, urlsIn } from '../lib/explorer.ts';
-import { backlinks, buildGraph } from '../lib/graph.ts';
-import { linkedPages, localTargets, wikiLinksIn } from '../lib/links.ts';
-import { pager } from '../lib/pager.ts';
-import { readTime, wordCount } from '../lib/readTime.ts';
-import { head, inSitemap } from '../lib/seo.ts';
-import { absolute, type SiteConfig } from '../lib/site.ts';
-import { sitemapOptions } from '../lib/sitemap.ts';
-import { llmsTxt, robotsTxt } from '../lib/textFiles.ts';
-import { pageInfo } from '../lib/pageInfo.ts';
-import { linkIndex, resolveTitle } from '../lib/linkIndex.ts';
-import { toc } from '../lib/toc.ts';
+} from '../src/lib/entry.ts';
+import { fullUrls, pageOnly } from '../src/lib/feed.ts';
+import { groupByCategory, explorerRows, headerLinks, markCurrent, menu, urlsIn } from '../src/lib/explorer.ts';
+import { backlinks, buildGraph } from '../src/lib/graph.ts';
+import { linkedPages, localTargets, wikiLinksIn } from '../src/lib/links.ts';
+import { pager } from '../src/lib/pager.ts';
+import { readTime, wordCount } from '../src/lib/readTime.ts';
+import { head, inSitemap } from '../src/lib/seo.ts';
+import { absolute, type SiteConfig } from '../src/lib/site.ts';
+import { sitemapOptions } from '../src/lib/sitemap.ts';
+import { llmsTxt, robotsTxt } from '../src/lib/textFiles.ts';
+import { pageInfo } from '../src/lib/pageInfo.ts';
+import { linkIndex, resolveTitle } from '../src/lib/linkIndex.ts';
+import { toc } from '../src/lib/toc.ts';
 
 const site: SiteConfig = {
   name: 'Garden',

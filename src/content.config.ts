@@ -1,9 +1,35 @@
-// jothamlim.com's collections: the shared pieces (the base fields, the seo
-// block, the loader) from garden/content.ts; the enums from site.config.ts.
-import { defineCollection } from 'astro:content';
+// jothamlim.com's collections: the fields every page has (with Astro's
+// `image()` for its picture), the `seo` block, a dated collection's date and
+// the loader, then each collection; the enums come from site.config.ts.
+import { defineCollection, type SchemaContext } from 'astro:content';
+import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { base, dated, loader } from '@garden/content.ts';
 import { outlets, site } from './site.config.ts';
+
+/** The SEO group: a title and description of its own, where it was first published, and `profile` for a home page about a person. */
+const seo = z
+  .object({
+    title: z.string(),
+    description: z.string(),
+    canonical: z.url(),
+    og_type: z.enum(['profile']),
+  })
+  .partial()
+  .strict();
+
+const dated = { date: z.coerce.date() };
+
+/** Every page's fields: title, description, a picture (a file under src/assets, optimised by Astro), dates, draft, seo. */
+const base = (image: SchemaContext['image']) => ({
+  title: z.string().min(1),
+  description: z.string().optional(),
+  image: image().optional(),
+  updated: z.coerce.date().optional(),
+  draft: z.boolean().default(false),
+  seo: seo.default({}),
+});
+
+const loader = (name: string) => glob({ pattern: '**/*.md', base: `./src/content/${name}` });
 
 const pages = defineCollection({
   loader: loader('pages'),

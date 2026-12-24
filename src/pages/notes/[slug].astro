@@ -3,7 +3,7 @@
 // (2025-01-16-1314), never only digits, so none collides with the /notes/2 redirect.
 import type { InferGetStaticPropsType } from 'astro';
 import { getCollection, render } from 'astro:content';
-import Entry from '@garden/components/Entry.astro';
+import Entry from '../../components/Entry.astro';
 
 export async function getStaticPaths() {
   const notes = await getCollection('notes', (n) => !n.data.draft);

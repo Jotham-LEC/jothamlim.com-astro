@@ -1,9 +1,9 @@
 ---
 // /essays: the landing page's text, then every essay newest first.
 import { getEntry, render } from 'astro:content';
-import Entry from '@garden/components/Entry.astro';
-import ArchiveRow from '@garden/components/ArchiveRow.astro';
-import { newestFirst } from '@site/lib/listing.ts';
+import Entry from '../../components/Entry.astro';
+import ArchiveRow from '../../components/ArchiveRow.astro';
+import { newestFirst } from '../../lib/listing.ts';
 const landing = (await getEntry('pages', 'essays'))!;
 const { Content, headings } = await render(landing);
 const listing = await newestFirst('essays');

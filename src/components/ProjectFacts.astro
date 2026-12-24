@@ -1,8 +1,8 @@
 ---
 // What a reader wants first from a project's page: my role, who it was for, when, and whether AI helped make it.
 import type { CollectionEntry } from 'astro:content';
-import { year } from '@garden/lib/dates.ts';
-import { aiLabels } from '@site/lib/projects.ts';
+import { year } from '../lib/dates.ts';
+import { aiLabels } from '../lib/projects.ts';
 type Props = { project: CollectionEntry<'projects'> };
 const { role, client, date, ai } = Astro.props.project.data;
 const facts = [

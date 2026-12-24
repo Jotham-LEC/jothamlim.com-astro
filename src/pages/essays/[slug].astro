@@ -2,7 +2,7 @@
 // An entry of the essays collection: nothing but the page.
 import type { InferGetStaticPropsType } from 'astro';
 import { getCollection, render } from 'astro:content';
-import Entry from '@garden/components/Entry.astro';
+import Entry from '../../components/Entry.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('essays', (e) => !e.data.draft);

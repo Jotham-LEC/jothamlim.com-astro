@@ -2,11 +2,11 @@
 // /publications: the landing page's text, then the archive by year, newest
 // first, each piece with its outlet.
 import { getEntry, render } from 'astro:content';
-import { year } from '@garden/lib/dates.ts';
-import Entry from '@garden/components/Entry.astro';
-import ArchiveRow from '@garden/components/ArchiveRow.astro';
-import { newestFirst } from '@site/lib/listing.ts';
-import { outlets } from '@site/site.config.ts';
+import { year } from '../../lib/dates.ts';
+import Entry from '../../components/Entry.astro';
+import ArchiveRow from '../../components/ArchiveRow.astro';
+import { newestFirst } from '../../lib/listing.ts';
+import { outlets } from '../../site.config.ts';
 const landing = (await getEntry('pages', 'publications'))!;
 const { Content, headings } = await render(landing);
 // By year (in the display timezone), newest first.

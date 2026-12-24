@@ -1,6 +1,6 @@
 // jothamlim.com: what the garden needs to know about the site (the shape is
-// garden/lib/site.ts), and the site's own settings.
-import type { SiteConfig } from '@garden/lib/site.ts';
+// src/lib/site.ts), and the site's own settings.
+import type { SiteConfig } from './lib/site.ts';
 
 export const site = {
   name: 'Jotham Lim',

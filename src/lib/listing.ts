@@ -2,7 +2,7 @@
 // then A–Z by title (as the old site's `date:desc|title:asc`). The archives,
 // the notes stream and the home page's "Latest" list through here.
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { site } from '@site/site.config.ts';
+import { site } from '../site.config.ts';
 
 type Dated = 'essays' | 'notes' | 'projects' | 'publications';
 type DatedEntry = CollectionEntry<Dated>;

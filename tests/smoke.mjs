@@ -1,8 +1,7 @@
 // jothamlim.com's smoke steps (`npm run smoke`, against `astro preview` on
 // PREVIEW_URL, else :4331): console errors, the theme toggle, reader mode,
 // code blocks and their copy button, the portfolio's jump links and width, the Pagefind palette (over an open
-// drawer too), Explorer folders, the graph and its resize, the keys card
-// (with the drawer open too), heading anchors, the notes stream, the 404's
+// drawer too), Explorer folders, the graph and its resize, heading anchors, the notes stream, the 404's
 // suggestions, and the drawer below lg, with and without JavaScript. With
 // screenshots.
 import { fileURLToPath } from 'node:url';
@@ -172,13 +171,6 @@ async function run({ page, BASE, check, shots }) {
   await page.keyboard.press('Escape');
   check('escape closes the palette', !(await page.locator('#palette').evaluate((d) => d.open)));
 
-  // Keys card (on a fresh page, with nothing focused)
-  await page.goto(`${BASE}/career`, { waitUntil: 'networkidle' });
-  await page.keyboard.type('?');
-  await page.waitForTimeout(200);
-  check('keys card opens with ?', await page.locator('#keys').evaluate((d) => d.open));
-  await page.keyboard.press('Escape');
-
   // Heading anchor + callout + popover markup on home
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   check('home callout', (await page.locator('.callout-note .callout-title').textContent()) === 'About Me');
@@ -215,7 +207,7 @@ async function run({ page, BASE, check, shots }) {
   );
   await page.screenshot({ path: `${shots}/404.png` });
 
-  // The drawer below lg: a popover; the palette over it; the keys card over it.
+  // The drawer below lg: a popover; the palette over it.
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(`${BASE}/essays`, { waitUntil: 'networkidle' });
   await page.click('button[popovertarget="explorer"]');

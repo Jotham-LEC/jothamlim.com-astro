@@ -1,4 +1,4 @@
-// Reader mode (components/Header.astro's button, or `z`): <html
+// Reader mode (components/Header.astro's button): <html
 // data-hide-explorer data-hide-rail> puts the Explorer (from lg) and the
 // rail (from xl) away through styles/shell.css; the button is pressed while
 // they are. The layout's head script applies the stored choice before first

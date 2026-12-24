@@ -26,7 +26,7 @@ garden/                the garden layer: code that does not know the site (it re
   lib/                 the garden layer, plain TypeScript (tests cover it): see "How a page is built"
   lib/markdown/        the remark/rehype plugins and the Shiki transformer
   routes/              the garden's routes (404, feed, graph, llms, robots, share cards), injected by config.mjs
-  components/          22 .astro components; layouts/Layout.astro is the shell
+  components/          21 .astro components; layouts/Layout.astro is the shell
   scripts/             one TypeScript module per client behaviour, each imported by the component that owns the markup
   styles/              tokens.css (the only colours), shell.css (the grid and its states), components.css, site.css
   assets/              fonts (woff2 for the pages, ttf for the cards), icons (SVG components), portrait.jpg (the header, the share cards)
@@ -104,7 +104,7 @@ from `lib/seo.ts`.
 - **Panels and dialogs** are the platform's: the Explorer is
   `<aside id="explorer" popover>` (a drawer the header's `popovertarget`
   button opens, light-dismissed, no JS needed; the sticky column from lg:
-  `styles/shell.css`); the palette and keys card are
+  `styles/shell.css`); the palette is a
   `<dialog closedby="any">`, opened with `showModal()`, which puts an open
   drawer away. Reader mode is `<html data-hide-explorer data-hide-rail>`.
   The header's last `navigation.header` link is its one filled call to
@@ -129,8 +129,7 @@ from `lib/seo.ts`.
 | --- | --- | --- |
 | theme toggle, reader mode | `theme.ts`, `reader.ts` | Header |
 | folders, scroll, focus on open | `explorer.ts` | Explorer |
-| ⌘K search (Pagefind) | `palette.ts`, `pagefind.ts` | Palette (NotFound uses pagefind too) |
-| vim keys, `?`, Ctrl+K hint | `keys.ts` | Keys |
+| ⌘K search (Pagefind), the Ctrl+K hint | `palette.ts`, `pagefind.ts` | Palette (NotFound uses pagefind too) |
 | progress bar, scroll position | `progress.ts` | Statusline |
 | scroll spy | `outline.ts` | Outline |
 | hover previews, zoom, heading links, code copy | `popovers.ts`, `zoom.ts`, `heading-links.ts`, `code-copy.ts` | Prose |
@@ -211,7 +210,7 @@ integration), so `src/pages/` holds only the site's own views. Each reads
   by a `<script>` in the component that owns the markup. `init<Name>()`
   only finds the markup and binds the listeners; the handlers are
   module-level functions, over one small state object where they share
-  one (`palette.ts` `Palette`, `popovers.ts` `Previews`, `keys.ts` `Keys`,
+  one (`palette.ts` `Palette`, `popovers.ts` `Previews`,
   `graph.ts` `Pointer`, `outline.ts` `Outline`), or over the element
   (`explorer.ts`). Talk to another
   component through the platform (`showModal()`, `hidePopover()`).

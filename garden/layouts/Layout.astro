@@ -1,6 +1,6 @@
 ---
 // The site shell: the head, the header, the Explorer (a drawer below lg, a column from there), the page, the `rail`
-// slot, the palette, the keys card, the status line and the footer. Slots: default (the page), `rail`, `head`.
+// slot, the palette, the status line and the footer. Slots: default (the page), `rail`, `head`.
 import { Font } from 'astro:assets';
 import { garden, site, type AstroEntry } from '../lib/load.ts';
 import type { PageInfo } from '../lib/pageInfo.ts';
@@ -11,7 +11,6 @@ import Footer from '../components/Footer.astro';
 import Gtm from '../components/Gtm.astro';
 import Head from '../components/Head.astro';
 import Header from '../components/Header.astro';
-import Keys from '../components/Keys.astro';
 import Palette from '../components/Palette.astro';
 import Statusline from '../components/Statusline.astro';
 import '@site/styles/site.css';
@@ -100,7 +99,6 @@ const gtmId = import.meta.env.PROD ? (site.marketing.gtmId ?? null) : null;
     </div>
 
     <Palette live={live} />
-    <Keys />
     <Statusline path={path} statusline={statusline} />
     <Footer text={site.footerText} />
   </body>

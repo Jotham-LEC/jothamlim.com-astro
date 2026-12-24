@@ -1,7 +1,6 @@
 // @ts-check
 // The Astro config; astro.config.mjs calls
 // `gardenConfig({ root, site })`.
-import { fileURLToPath } from 'node:url';
 import { defineConfig, fontProviders } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import pagefind from 'astro-pagefind';
@@ -34,7 +33,6 @@ const ROUTES = [
   ['/feed.xml', 'feed.xml.ts'],
   ['/graph.json', 'graph.json.ts'],
   ['/llms.txt', 'llms.txt.ts'],
-  ['/[...uri].md', '[...uri].md.ts'],
   ['/og.png', 'og.png.ts'],
   ['/og/[...uri].png', 'og/[...uri].png.ts'],
   ['/robots.txt', 'robots.txt.ts'],
@@ -51,40 +49,13 @@ const sharedRoutes = {
   },
 };
 
-const LINK_INDEX = 'virtual:garden/link-index';
-
-/**
- * `virtual:garden/link-index`: the link index the Markdown pipeline resolves against, for the routes (the Markdown
- * copies), which cannot import this config: the same `siteIndex` on the same files. virtual.d.ts types it.
- * @param {URL} rootUrl
- * @returns {import('vite').Plugin}
- */
-const linkIndexModule = (rootUrl) => ({
-  name: 'garden-link-index',
-  resolveId: (id) => (id === LINK_INDEX ? `\0${LINK_INDEX}` : undefined),
-  load(id) {
-    if (id !== `\0${LINK_INDEX}`) return;
-    const file = (/** @type {string} */ path, /** @type {URL} */ base) =>
-      JSON.stringify(fileURLToPath(new URL(path, base)));
-    return [
-      `import { siteIndex } from ${file('./lib/scan.ts', new URL(import.meta.url))};`,
-      `import { site } from ${file('src/site.config.ts', rootUrl)};`,
-      `export const linkIndex = siteIndex(new URL(${JSON.stringify(rootUrl.href)}), site);`,
-    ].join('\n');
-  },
-});
-
 /**
  * @param {object} options
  * @param {URL} options.root the site's folder (the repository's root)
  * @param {import('./lib/site.ts').SiteConfig} options.site the site's config (src/site.config.ts)
- * @param {import('astro').AstroUserConfig['adapter']} [options.adapter] a site with server code (Astro Actions, a page
- *   rendered on request) passes its adapter; without one the site is all static files. Sessions stay off either way.
- * @param {import('astro').AstroUserConfig['env']} [options.env] the site's `astro:env` schema, if it reads variables
  */
-export function gardenConfig({ root: rootUrl, site, adapter, env }) {
-  // The link index (`[[Title]]` and `[text](../essays/x.md)`), from the site's content on disk: read once in a
-  // build, on every render in dev.
+export function gardenConfig({ root: rootUrl, site }) {
+  // The link index (`[[Title]]`), from the site's content on disk: read once in a build, on every render in dev.
   const index = siteIndex(rootUrl, site);
 
   return defineConfig({
@@ -98,7 +69,7 @@ export function gardenConfig({ root: rootUrl, site, adapter, env }) {
         gfm: true,
         // `--`, `...` and straight quotes stay as typed.
         smartypants: false,
-        remarkPlugins: wikiRemarkPlugins({ index, root: fileURLToPath(rootUrl) }),
+        remarkPlugins: wikiRemarkPlugins({ index }),
         rehypePlugins: wikiRehypePlugins({ siteUrl: site.url }),
       }),
       // Shiki in both modes (styles/components.css picks the colour by light-dark()), each block in its chrome.
@@ -110,7 +81,7 @@ export function gardenConfig({ root: rootUrl, site, adapter, env }) {
       },
     },
     integrations: [sharedRoutes, sitemap(sitemapOptions(scanEntries(rootUrl, site), site)), pagefind()],
-    vite: { plugins: [tailwindcss(), linkIndexModule(rootUrl)] },
+    vite: { plugins: [tailwindcss()] },
     // Aporetic Sans for the shell and headings (400 and 700 with italics, 800 for headings), Aporetic Sans Mono
     // for code; layouts/Layout.astro loads them. Prose is in the system sans (styles/site.css `--font-prose`).
     fonts: [
@@ -137,11 +108,7 @@ export function gardenConfig({ root: rootUrl, site, adapter, env }) {
         options: { variants: [font('aporetic-sans-mono-regular', 400, 'normal')] },
       },
     ],
-    // Old addresses (site.config.ts `redirects`): Astro writes each as a meta-refresh page; with an adapter, the
-    // adapter writes them as real redirects instead (Cloudflare's: 301s in `_redirects`).
+    // Old addresses (site.config.ts `redirects`): Astro writes each as a meta-refresh page.
     redirects: site.redirects ?? {},
-    // No site uses Astro sessions: off, so an adapter wires no store (Cloudflare's would provision a KV namespace).
-    ...(adapter ? { adapter, session: false } : {}),
-    ...(env ? { env } : {}),
   });
 }

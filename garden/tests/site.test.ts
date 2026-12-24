@@ -1,7 +1,7 @@
 // The site: its config and content, scanned off the disk, pass
 // the content check (garden/lib/check.ts) and hold together: a home page, a
 // landing page per section, the Explorer's folders, a graph with a node per
-// page. When it is built, every published page has its file in dist/ (dist/client with an adapter).
+// page. When it is built, every published page has its file in dist/.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -13,7 +13,6 @@ import { buildGraph } from '../lib/graph.ts';
 import { scanRaw } from '../lib/scan.ts';
 import type { SiteConfig } from '../lib/site.ts';
 import { linkIndex } from '../lib/linkIndex.ts';
-import { builtDir } from '../../scripts/dist.mjs';
 
 const root = path.resolve(__dirname, '../..');
 const { site } = (await import(pathToFileURL(path.join(root, 'src/site.config.ts')).href)) as { site: SiteConfig };
@@ -23,7 +22,7 @@ describe('the site', () => {
   const raws = scanRaw(s.root);
   const entries = raws.map((r) => toSiteEntry(r, s.site));
   const live = published(entries);
-  const dist = builtDir(s.root);
+  const dist = path.join(s.root, 'dist');
 
   it('passes the content check', () => {
     expect(check({ root: s.root, site: s.site, raws })).toEqual([]);

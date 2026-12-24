@@ -63,7 +63,6 @@ export const site = {
       { title: 'Portfolio', url: '/projects' },
       { title: 'Work with me', url: 'https://cothinking.com.my' },
     ],
-    footer: [],
   },
   // The old site's addresses and where they go (Astro writes each as a meta-refresh page; the
   // content check confirms each target exists). /blog/{slug} is src/pages/blog/[slug].astro.
@@ -84,7 +83,6 @@ export const site = {
     defaultDescription:
       "Hi! I'm Jotham, Head of Global Marketing at Moojing, a certified career coach, and I run CoThinking, my web, IT and marketing practice. I write about marketing, tech and work.",
     publisher: {
-      type: 'Person',
       alternateName: ['Jotham Lim Ee Chen'],
       jobTitle: 'Head of Global Marketing',
       worksFor: [{ name: 'Moojing', url: 'https://moojing-global.com' }],

@@ -58,7 +58,7 @@ export function limit(text: string, length: number): string {
 
 const home = (site: { url: string }) => `${site.url.replace(/\/$/, '')}/`;
 const websiteId = (site: SiteConfig) => `${home(site)}#website`;
-const publisherId = (site: { url: string }) => `${home(site)}#publisher`;
+const publisherId = (site: SiteConfig) => `${home(site)}#publisher`;
 const isHome = ({ path }: HeadInput) => path === '/';
 const isArticle = (page: SiteEntry | null, site: SiteConfig) =>
   page !== null && (site.collections[page.collection]?.article ?? false);
@@ -95,7 +95,7 @@ function canonical(input: HeadInput): string | null {
 }
 
 function robots({ page, overrides, status }: HeadInput): string {
-  const noindex = overrides?.noindex ?? page?.seo.noindex ?? false;
+  const noindex = overrides?.noindex ?? false;
   return noindex || (status ?? 200) >= 400 ? 'noindex, follow' : ROBOTS_DEFAULT;
 }
 
@@ -132,51 +132,20 @@ function websiteNode(site: SiteConfig) {
   };
 }
 
-/** Who is behind the site: a Person (with the employers its config names) or an Organization (founded by the other site's Person). */
+/** Who is behind the site: a Person, with the employers its config names. */
 function publisherNode(site: SiteConfig) {
   const p = site.seo.publisher;
-  const person = p.type === 'Person';
-  const logo = absolute(site.url, site.logo);
-  const address = clean({
-    addressLocality: p.address?.locality,
-    addressRegion: p.address?.region,
-    addressCountry: p.address?.country,
-  });
   return clean({
-    '@type': p.type,
+    '@type': 'Person',
     '@id': publisherId(site),
-    name: p.name ?? site.name,
+    name: site.name,
     alternateName: oneOrMany(p.alternateName),
-    legalName: person ? null : p.legalName,
-    description: p.description,
     url: home(site),
-    logo: person ? null : logo,
-    image: person ? logo : null,
-    jobTitle: person ? p.jobTitle : null,
-    telephone: p.telephone,
-    email: p.email,
-    address: Object.keys(address).length ? { '@type': 'PostalAddress', ...address } : null,
-    areaServed: person ? null : oneOrMany(p.areaServed),
-    contactPoint: person
-      ? null
-      : (p.contactPoints ?? []).map((c) =>
-          clean({ '@type': 'ContactPoint', contactType: c.contactType, telephone: c.telephone, email: c.email }),
-        ),
+    image: absolute(site.url, site.logo),
+    jobTitle: p.jobTitle,
     sameAs: p.sameAs,
-    worksFor: person ? (p.worksFor ?? []).map((o) => ({ '@type': 'Organization', name: o.name, url: o.url })) : null,
-    founder: person ? null : personRef(site.otherSite, site.otherSite.name),
+    worksFor: (p.worksFor ?? []).map((o) => ({ '@type': 'Organization', name: o.name, url: o.url })),
   });
-}
-
-/**
- * The other site's Person, by its `@id`, with the type and name a reader of this page alone needs (its full node,
- * `url` and all, is on that site).
- */
-const personRef = (other: { url: string }, name: string) => ({ '@id': publisherId(other), '@type': 'Person', name });
-
-/** Who wrote an article: the site's `author`, the owner, whom the other site describes (its publisher), else this site's publisher. */
-function authorNode(site: SiteConfig): Record<string, unknown> {
-  return site.author ? personRef(site.otherSite, site.author.name) : { '@id': publisherId(site) };
 }
 
 function webPageNode(
@@ -229,7 +198,7 @@ function articleNode(
     image: head.image ? [head.image.url] : null,
     datePublished: page.date?.toISOString() ?? null,
     dateModified: page.updated?.toISOString() ?? null,
-    author: authorNode(site),
+    author: { '@id': publisherId(site) },
     publisher: { '@id': publisherId(site) },
     mainEntityOfPage: { '@id': head.canonical ?? url(input) },
   });
@@ -304,9 +273,9 @@ export function jsonLd(graph: Record<string, unknown>[]): string | null {
     .replace(/&/g, '\\u0026');
 }
 
-/** Whether a page is listed in the sitemap and llms.txt: published, indexable, and its own canonical address. */
+/** Whether a page is listed in the sitemap and llms.txt: published and its own canonical address. */
 export function inSitemap(page: SiteEntry, site: SiteConfig): boolean {
-  if (page.draft || page.seo.noindex) return false;
+  if (page.draft) return false;
   const canonical = page.seo.canonical?.replace(/\/$/, '');
   return !canonical || canonical === absolute(site.url, page.url).replace(/\/$/, '');
 }

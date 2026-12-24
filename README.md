@@ -29,8 +29,7 @@ image: ../../assets/media/essays/why-i-write/cover.jpg
 
 ## The reason
 
-Link the site's other pages by title: [[Writing shorter]], or by
-their file, which Emacs follows with C-c C-o: [Writing shorter](../notes/writing-shorter.md).
+Link the site's other pages by title: [[Writing shorter]].
 ```
 
 Pictures go under `src/assets/media/` and are referenced with a relative

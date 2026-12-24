@@ -7,8 +7,8 @@ import type { GraphNode } from '../lib/graph.ts';
 import { site } from '../lib/load.ts';
 import GraphControls from './GraphControls.astro';
 import Outline from './Outline.astro';
-type Props = { page: SiteEntry; toc: TocEntry[]; graphSection?: string | null; backlinks: GraphNode[] };
-const { page, toc, graphSection = null, backlinks } = Astro.props;
+type Props = { page: SiteEntry; toc: TocEntry[]; backlinks: GraphNode[] };
+const { page, toc, backlinks } = Astro.props;
 // Each section's colour token (`graphColour` in site.config.ts), for scripts/graph.ts.
 const colours = JSON.stringify(
   Object.fromEntries(
@@ -21,8 +21,8 @@ const colours = JSON.stringify(
   {/* First: the outline is what a reader uses most; the graph is for wandering. */}
   <Outline entries={toc} variant="rail" />
 
-  {/* This page and its neighbours one link away (scripts/graph.ts); gone when it has none. `graphSection` widens it to the whole section. */}
-  <section data-graph={page.url} data-graph-section={graphSection ?? undefined} data-graph-colours={colours} hidden>
+  {/* This page and its neighbours one link away (scripts/graph.ts); gone when it has none. */}
+  <section data-graph={page.url} data-graph-colours={colours} hidden>
     <h2 class="text-heading mb-2 text-sm font-semibold lowercase">Graph</h2>
     <div class="relative">
       <canvas

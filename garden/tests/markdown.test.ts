@@ -6,19 +6,15 @@ import { wikiRehypePlugins, wikiRemarkPlugins } from '../lib/markdown/index.ts';
 import { codeBlock } from '../lib/markdown/shiki-code-block.ts';
 import type { LinkIndex } from '../lib/linkIndex.ts';
 
-const index: LinkIndex = {
-  titles: { 'older essay': '/essays/older-essay' },
-  files: { 'essays/older-essay': '/essays/older-essay' },
-};
-/** The site's folder and a page in it, for the links to a page's file. */
-const root = '/site';
-const page = pathToFileURL(`${root}/src/content/essays/this-one.md`);
+const index: LinkIndex = { titles: { 'older essay': '/essays/older-essay' } };
+/** A page's file, so a local picture is left for Astro to optimise. */
+const page = pathToFileURL('/site/src/content/essays/this-one.md');
 let processor: Awaited<ReturnType<typeof createMarkdownProcessor>>;
 let render: (md: string) => Promise<string>;
 
 beforeAll(async () => {
   processor = await createMarkdownProcessor({
-    remarkPlugins: wikiRemarkPlugins({ index: () => index, root }),
+    remarkPlugins: wikiRemarkPlugins({ index: () => index }),
     rehypePlugins: wikiRehypePlugins({ siteUrl: 'https://jothamlim.com' }),
     gfm: true,
     smartypants: false,
@@ -106,17 +102,6 @@ describe('wiki links', () => {
     expect(await render('<div>\n[[Older Essay]]\n</div>')).not.toContain('wiki-link');
   });
 
-  it("link a page by its file's path, and mark a missing one or a file outside the site's content", async () => {
-    const html = await render(
-      'See [the older one](older-essay.md), [a part](../essays/older-essay.md#a-part), [elsewhere](../../../../elsewhere/src/content/pages/home.md) and [nowhere](nowhere.md).',
-    );
-    expect(html).toContain('<a href="/essays/older-essay" class="wiki-link">the older one</a>');
-    expect(html).toContain('<a href="/essays/older-essay#a-part" class="wiki-link">a part</a>');
-    expect(html).toContain('<span class="wiki-link-missing" data-title="elsewhere">elsewhere</span>');
-    expect(html).toContain('<span class="wiki-link-missing" data-title="nowhere">nowhere</span>');
-    expect(await render('[a file](notes.txt) and [a site](https://x.test/a.md)')).not.toContain('wiki-link');
-  });
-
   it('link another site as any link, marked external', async () => {
     expect(await render('See [CoThinking](https://cothinking.com.my).')).toContain(
       '<a href="https://cothinking.com.my" class="external-link">CoThinking</a>',
@@ -134,15 +119,6 @@ describe('links, images and plain text', () => {
     );
     expect(html).toContain('<a href="https://example.com/post" class="external-link">Out</a>');
     expect(html.split('external-link').length - 1).toBe(1); // the raw-HTML button is left alone
-  });
-
-  it("labels a task item's checkbox with the item's text, without its nested list", async () => {
-    const html = await render('- [ ] Turn on `2FA` for them\n  - [x] Nested one\n- [x] Done');
-    expect(html).toContain('aria-label="Turn on 2FA for them"');
-    expect(html).toContain('aria-label="Nested one"');
-    expect(html).toContain('aria-label="Done"');
-    const loose = await render('- [ ] First\n\n- [ ] Second');
-    expect(loose).toContain('aria-label="First"');
   });
 
   it('leaves Antlers-looking text, dollar amounts, dashes and quotes alone', async () => {
@@ -168,31 +144,5 @@ describe('links, images and plain text', () => {
     );
     expect(html).toContain('<span class="code-block-lang">code</span>');
     expect(html).toContain('--shiki-dark:');
-  });
-});
-
-describe('content components', () => {
-  it('makes `:::tabs` a panel per `::tab[Label]`, each with its label first, and keeps what comes before the first tab above', async () => {
-    const html = await render(':::tabs\nIntro.\n\n::tab[Google Workspace]\nG *em*\n\n::tab[Microsoft 365]\nM\n:::');
-    expect(html).toBe(
-      '<p>Intro.</p>\n<div class="tabs"><div class="tab-panel"><p class="tab-label">Google Workspace</p><p>G <em>em</em></p></div><div class="tab-panel"><p class="tab-label">Microsoft 365</p><p>M</p></div></div>',
-    );
-  });
-
-  it('wraps `:::cards` and `:::steps` lists, with wiki links resolved inside, and nests tabs in a step', async () => {
-    const cards = await render(':::cards\n- [[Older Essay]]\n- [Docs](/docs) text\n:::');
-    expect(cards).toContain(
-      '<div class="cards"><ul>\n<li><a class="wiki-link" href="/essays/older-essay">Older Essay</a></li>',
-    );
-    const steps = await render('::::steps\n1. One\n2. Two\n\n   :::tabs\n   ::tab[A]\n   a\n   :::\n::::');
-    expect(steps).toMatch(/^<div class="steps"><ol>/);
-    expect(steps).toContain('<div class="tabs"><div class="tab-panel"><p class="tab-label">A</p><p>a</p></div></div>');
-    expect(steps).not.toContain(':::');
-  });
-
-  it('puts text the parser took for a directive back as written, and keeps what an unknown fence holds', async () => {
-    expect(await render('TL:DR, 1:80 and :b[x]{y=1}.')).toBe('<p>TL:DR, 1:80 and :b[x]{y=1}.</p>');
-    expect(await render('::leaf')).toBe('<p>::leaf</p>');
-    expect(await render(':::unknown[Label]\nkept **bold**\n:::')).toBe('<p>kept <strong>bold</strong></p>');
   });
 });

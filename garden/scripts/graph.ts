@@ -43,8 +43,8 @@ function colorOf(className: string): string {
   return color;
 }
 
-/** The page and its neighbours one link away; with `section`, every page of that section too, each tied to the current one. */
-function neighbourhood(data: Data, url: string, section: string | null): Local | null {
+/** The page and its neighbours one link away. */
+function neighbourhood(data: Data, url: string): Local | null {
   const current = data.nodes.find((node) => node.url === url);
   if (!current) return null;
   const near = new Set([current.id]);
@@ -52,21 +52,11 @@ function neighbourhood(data: Data, url: string, section: string | null): Local |
     if (link.source === current.id) near.add(link.target);
     if (link.target === current.id) near.add(link.source);
   }
-  const members = section ? data.nodes.filter((node) => node.section === section).map((node) => node.id) : [];
-  for (const id of members) near.add(id);
   if (near.size < 2) return null;
-  const links = data.links.filter((link) => near.has(link.source) && near.has(link.target));
-  const tied = new Set(
-    links.flatMap((link) =>
-      link.source === current.id || link.target === current.id ? [link.source, link.target] : [],
-    ),
-  );
   return {
     current,
     nodes: data.nodes.filter((node) => near.has(node.id)).map((node) => ({ ...node })),
-    links: [...links, ...members.filter((id) => !tied.has(id)).map((id) => ({ source: current.id, target: id }))].map(
-      (link) => ({ ...link }),
-    ),
+    links: data.links.filter((link) => near.has(link.source) && near.has(link.target)).map((link) => ({ ...link })),
   };
 }
 
@@ -402,7 +392,7 @@ function mountGraph(mount: HTMLElement, data: Data) {
     const token = String(sectionColours[node.section] ?? PAGES);
     return token in COLOURS ? token : PAGES;
   };
-  const make = () => neighbourhood(data, mount.dataset.graph!, mount.dataset.graphSection ?? null);
+  const make = () => neighbourhood(data, mount.dataset.graph!);
   const graph = make();
   if (!graph) {
     mount.remove();

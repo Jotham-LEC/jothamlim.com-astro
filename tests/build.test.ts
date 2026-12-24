@@ -3,9 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { builtDir } from '../scripts/dist.mjs';
 
-const dist = builtDir(path.resolve(__dirname, '..'));
+const dist = path.resolve(__dirname, '../dist');
 const built = fs.existsSync(path.join(dist, 'index.html'));
 if (!built) console.warn('dist/ is missing: run `npm run build` first; the build tests are skipped.');
 const read = (file: string) => fs.readFileSync(path.join(dist, file), 'utf8');

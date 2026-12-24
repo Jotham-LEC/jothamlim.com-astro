@@ -17,18 +17,17 @@ import {
   type RawEntry,
 } from '../lib/entry.ts';
 import { fullUrls, pageOnly } from '../lib/feed.ts';
-import { groupByCategory, explorerRows, headerLinks, markCurrent, menu, panels, urlsIn } from '../lib/explorer.ts';
+import { groupByCategory, explorerRows, headerLinks, markCurrent, menu, urlsIn } from '../lib/explorer.ts';
 import { backlinks, buildGraph } from '../lib/graph.ts';
-import { fileLinksIn, linkedPages, localTargets, wikiLinksIn } from '../lib/links.ts';
+import { linkedPages, localTargets, wikiLinksIn } from '../lib/links.ts';
 import { pager } from '../lib/pager.ts';
 import { readTime, wordCount } from '../lib/readTime.ts';
 import { head, inSitemap } from '../lib/seo.ts';
 import { absolute, type SiteConfig } from '../lib/site.ts';
 import { sitemapOptions } from '../lib/sitemap.ts';
 import { llmsTxt, robotsTxt } from '../lib/textFiles.ts';
-import { markdownCopy } from '../lib/markdownCopy.ts';
 import { pageInfo } from '../lib/pageInfo.ts';
-import { fileTarget, linkIndex, resolveFile, resolveTitle } from '../lib/linkIndex.ts';
+import { linkIndex, resolveTitle } from '../lib/linkIndex.ts';
 import { toc } from '../lib/toc.ts';
 
 const site: SiteConfig = {
@@ -42,7 +41,7 @@ const site: SiteConfig = {
   collections: {
     pages: { title: 'Pages', order: 'order' },
     essays: { title: 'Essays', landing: 'essays', article: true, feed: true, order: 'date', graphColour: 1 },
-    problems: { title: 'Problems', landing: 'problems', path: '', order: 'order', graphSection: true },
+    problems: { title: 'Problems', landing: 'problems', order: 'order' },
   },
   navigation: {
     explorer: [
@@ -53,11 +52,9 @@ const site: SiteConfig = {
       { title: 'Empty', children: [] },
     ],
     header: [{ entry: 'pages/about' }, { title: 'Hire me', url: 'https://other.test' }],
-    footer: [{ title: 'Garden', children: [{ entry: 'pages/about' }, { title: 'Mail', url: 'mailto:x@y' }] }],
   },
-  author: { name: 'Me', url: 'https://other.test/me', bio: 'Writes.' },
   otherSite: { name: 'Other', url: 'https://other.test' },
-  seo: { defaultDescription: 'A garden.', publisher: { type: 'Person' } },
+  seo: { defaultDescription: 'A garden.', publisher: {} },
   marketing: {},
 };
 const urlOf = makeUrlOf(site);
@@ -122,7 +119,7 @@ describe('entries', () => {
       '/',
       '/about',
       '/essays/x',
-      '/spam',
+      '/problems/spam',
     ]);
     expect(() => urlOf('talks', 'x')).toThrow('No talks collection');
     expect(
@@ -205,14 +202,12 @@ describe('explorer and navigation', () => {
       ['Other', ['n']],
     ]);
   });
-  it('gives the header its links, the drawer what the Explorer lacks, and a room only a drawer', () => {
+  it('gives the header its links, and the drawer what the Explorer lacks', () => {
     expect(headerLinks(live, site, '/about').map((l) => `${l.url}${l.isCurrent ? '*' : ''}`)).toEqual([
       '/about*',
       'https://other.test',
     ]);
     expect(menu(live, site, '/', rows)).toEqual([]);
-    expect(panels(live, site, false)).toEqual({ hasExplorer: true, hasDrawer: true });
-    expect(panels(live, site, true)).toEqual({ hasExplorer: false, hasDrawer: true });
   });
 });
 
@@ -226,31 +221,17 @@ describe('links and the graph', () => {
       '/media/a.png',
       '/media/b.png',
     ]);
-    expect(fileLinksIn('[a](../pages/about.md), [b](older.md#top), ![c](x.png) and [d](https://x.test/a.md)')).toEqual([
-      '../pages/about.md',
-      'older.md#top',
-    ]);
     const urls = new Map(live.map((e) => [e.url, e]));
     const page = toSiteEntry(
       {
         collection: 'essays',
         id: 'x',
         data: { title: 'X' },
-        body: '[[About]], [x](/essays/older#top), [h](../pages/home.md) and `[y](/)`',
+        body: '[[About]], [x](/essays/older#top), [h](/) and `[y](/about)`',
       },
       site,
     );
-    expect(linkedPages(page, index, urls).map((e) => e.url)).toEqual(['/about', '/', '/essays/older']);
-  });
-  it('resolves a link to a file by its path from the page, and no file outside the content', () => {
-    const from = 'src/content/essays/older.md';
-    expect(fileTarget(from, '../pages/about.md#team')).toEqual({ key: 'pages/about', hash: '#team' });
-    expect(fileTarget(from, '../../../../elsewhere/src/content/pages/about.md').key).toBeNull();
-    const resolve = (link: string) => resolveFile(index, fileTarget(from, link));
-    expect(resolve('newer.md')).toBe('/essays/newer');
-    expect(resolve('../pages/about.md#team')).toBe('/about#team');
-    expect(resolve('../../../../elsewhere/src/content/pages/about.md')).toBeNull();
-    expect(resolve('draft.md')).toBeNull();
+    expect(linkedPages(page, index, urls).map((e) => e.url)).toEqual(['/about', '/essays/older', '/']);
   });
   it('resolves titles case-insensitively, trimming a table cell backslash', () => {
     expect(resolveTitle(index, 'older essay')).toBe('/essays/older');
@@ -337,13 +318,11 @@ describe('pager, breadcrumbs, info, outline', () => {
     expect(parents('/essays/type/x', live).map((c) => c.url)).toEqual(['/', '/essays']);
     expect(parents('/essays/2', live).map((c) => c.url)).toEqual(['/', '/essays']);
   });
-  it('describes a page: eyebrow, feed, source, graph section', () => {
+  it('describes a page: eyebrow, feed, source', () => {
     const info = pageInfo(at('/essays/older'), site);
     expect(info).toMatchObject({ eyebrow: '2023-01-02 · 1 min read', feedUrl: '/essays/feed.xml', section: 'essays' });
     expect(pageInfo(at('/'), site)).toMatchObject({ isHome: true, eyebrow: null, feedUrl: null });
     expect(pageInfo(at('/essays/newer'), site).source).toBe('https://x.test/n');
-    expect(pageInfo(at('/problems'), site).graphSection).toBe('problems');
-    expect(pageInfo(at('/essays'), site).graphSection).toBeNull();
   });
   it('keeps an outline only from two h2/h3 headings up', () => {
     expect(toc([{ depth: 2, slug: 'a', text: 'A' }])).toEqual([]);
@@ -368,16 +347,9 @@ describe('head and generated files', () => {
     expect(essay.ogType).toBe('article');
     expect(essay.robots).toBe('max-snippet:-1, max-image-preview:large, max-video-preview:-1');
     expect(essay.graph.map((n) => n['@type'])).toEqual(['WebSite', 'Person', 'WebPage', 'BreadcrumbList', 'Article']);
-    // The other site's Person by its id, typed and named for a reader of this page alone; no url to disagree.
     expect(essay.graph.find((n) => n['@type'] === 'Article')!.author).toEqual({
-      '@id': 'https://other.test/#publisher',
-      '@type': 'Person',
-      name: 'Me',
+      '@id': 'https://garden.test/#publisher',
     });
-    const own = { ...site, author: undefined };
-    expect(head(input(at('/essays/older'), { site: own })).graph.find((n) => n['@type'] === 'Article')!.author).toEqual(
-      { '@id': 'https://garden.test/#publisher' },
-    );
     expect(head(input(at('/essays/newer'))).canonical).toBe('https://x.test/n');
     const home = head(input(at('/')));
     expect(home.title).toBe('Garden');
@@ -398,7 +370,7 @@ describe('head and generated files', () => {
       graph: [],
     });
   });
-  it('names the publisher: a Person with the employers its config gives, an Organization founded by the other site', () => {
+  it('names the publisher: a Person with the employers its config gives', () => {
     const person = (config: SiteConfig) =>
       head(input(at('/'), { site: config })).graph.find((n) => n['@id'] === `${config.url}/#publisher`)!;
     expect(person(site).worksFor).toBeUndefined();
@@ -406,17 +378,13 @@ describe('head and generated files', () => {
       ...site,
       seo: {
         ...site.seo,
-        publisher: { type: 'Person', jobTitle: 'Head', worksFor: [{ name: 'Firm', url: 'https://firm.test' }] },
+        publisher: { jobTitle: 'Head', worksFor: [{ name: 'Firm', url: 'https://firm.test' }] },
       },
     };
     expect(person(employed)).toMatchObject({
       jobTitle: 'Head',
       worksFor: [{ '@type': 'Organization', name: 'Firm', url: 'https://firm.test' }],
     });
-    const org: SiteConfig = { ...site, seo: { ...site.seo, publisher: { type: 'Organization' } } };
-    // The other site's Person by its id, typed and named; that site's own graph describes the rest.
-    expect(person(org).founder).toEqual({ '@id': 'https://other.test/#publisher', '@type': 'Person', name: 'Other' });
-    expect(person(org).worksFor).toBeUndefined();
   });
   it('points og:url where rel=canonical points, and keeps a listing out of search when asked', () => {
     const republished = head(input(at('/essays/newer')));
@@ -457,125 +425,14 @@ describe('head and generated files', () => {
       'https://garden.test/essays',
       'https://garden.test/essays/older',
       'https://garden.test/problems',
-      'https://garden.test/slow',
-      'https://garden.test/spam',
+      'https://garden.test/problems/slow',
+      'https://garden.test/problems/spam',
     ]);
     expect(robotsTxt(site)).toBe('User-agent: *\nAllow: /\n\nSitemap: https://garden.test/sitemap-index.xml\n');
   });
-  it('writes a page as Markdown with full addresses, and links it from llms.txt and the page', () => {
-    const md: SiteConfig = {
-      ...site,
-      editUrl: 'https://git.test/edit/main/sites/garden/',
-      collections: { ...site.collections, essays: { ...site.collections.essays!, markdown: true } },
-    };
-    const page = toSiteEntry(
-      {
-        collection: 'essays',
-        id: 'x',
-        data: { title: 'X', description: 'About X.' },
-        body: [
-          '## Part',
-          '',
-          'See [[About|the about page]], [Other Page](https://other.test/other-page), [[Draft]], [older](older.md#top), [gone](draft.md) and [home](/).',
-          '',
-          '[![Shot](../../assets/a.png)](/about) ![Logo](/media/l.svg) [ext](https://x.test/a)',
-          '',
-          '<img class="wiki-logo-light" src="/media/d.svg" alt="">',
-          '',
-          '| a |',
-          '| - |',
-          '| [[About\\|cell]] |',
-        ].join('\n'),
-      },
-      md,
-    );
-    expect(markdownCopy(page, { index, site: md, images: ['/_astro/a.webp'] })).toBe(
-      [
-        '# X',
-        '',
-        '> About X.',
-        '',
-        '## Part',
-        '',
-        'See [the about page](https://garden.test/about), [Other Page](https://other.test/other-page), Draft, [older](https://garden.test/essays/older#top), gone and [home](https://garden.test).',
-        '',
-        '[![Shot](https://garden.test/_astro/a.webp)](https://garden.test/about) ![Logo](https://garden.test/media/l.svg) [ext](https://x.test/a)',
-        '',
-        '<img class="wiki-logo-light" src="https://garden.test/media/d.svg" alt="">',
-        '',
-        '| a |',
-        '| - |',
-        '| [cell](https://garden.test/about) |',
-        '',
-      ].join('\n'),
-    );
-    expect(pageInfo(at('/essays/older'), md)).toMatchObject({
-      markdownUrl: '/essays/older.md',
-      editUrl: 'https://git.test/edit/main/sites/garden/src/content/essays/older.md',
-    });
-    expect(pageInfo(at('/about'), md)).toMatchObject({ markdownUrl: null, editUrl: null });
-    expect(llmsTxt(live, md)).toContain('- [Older Essay](https://garden.test/essays/older.md)');
-    expect(llmsTxt(live, md)).toContain('- [About](https://garden.test/about)');
-  });
-
-  it('writes the content components as plain Markdown: no fences, a tab its label in bold', () => {
-    const md: SiteConfig = {
-      ...site,
-      collections: { ...site.collections, essays: { ...site.collections.essays!, markdown: true } },
-    };
-    const page = toSiteEntry(
-      {
-        collection: 'essays',
-        id: 'x',
-        data: { title: 'X', description: 'About X.' },
-        body: [
-          '::::steps',
-          '1. One, see [[About]].',
-          '2. Two:',
-          '',
-          '   :::tabs',
-          '   ::tab[Google Workspace]',
-          '   G',
-          '',
-          '   ::tab[Microsoft 365]',
-          '   M',
-          '   :::',
-          '::::',
-          '',
-          ':::cards',
-          '- [[About]]',
-          ':::',
-          '',
-          'TL:DR, 1:80.',
-        ].join('\n'),
-      },
-      md,
-    );
-    expect(markdownCopy(page, { index, site: md, images: [] })).toBe(
-      [
-        '# X',
-        '',
-        '> About X.',
-        '',
-        '1. One, see [About](https://garden.test/about).',
-        '2. Two:',
-        '',
-        '',
-        '   **Google Workspace**',
-        '',
-        '   G',
-        '',
-        '',
-        '   **Microsoft 365**',
-        '',
-        '   M',
-        '',
-        '- [About](https://garden.test/about)',
-        '',
-        'TL:DR, 1:80.',
-        '',
-      ].join('\n'),
-    );
+  it('lists each collection in llms.txt, by its pages addresses', () => {
+    expect(llmsTxt(live, site)).toContain('- [Older Essay](https://garden.test/essays/older)');
+    expect(llmsTxt(live, site)).toContain('- [About](https://garden.test/about)');
   });
 });
 
@@ -607,14 +464,13 @@ describe('content check', () => {
         collection: 'essays',
         id: 'Bad_Name',
         data: { title: 'A [bracketed] title', date: new Date(), related: ['essays/nothing'] },
-        body: '### Too deep\n\n[[No Such Page]] and [gone](nothing.md)\n\n~~~\n[[Also Missing]]\n~~~\n\n[x](/nowhere)',
+        body: '### Too deep\n\n[[No Such Page]]\n\n~~~\n[[Also Missing]]\n~~~\n\n[x](/nowhere)',
       },
       { collection: 'essays', id: 'selfish', data: { title: 'Selfish', date: new Date(), related: 'essays/selfish' } },
     ]);
     expect(problems).toContainEqual(expect.stringContaining('name it with [a-z0-9-] only'));
     expect(problems).toContainEqual(expect.stringContaining('has [, ] or |'));
     expect(problems).toContainEqual(expect.stringContaining('[[No Such Page]] names no published page'));
-    expect(problems).toContainEqual(expect.stringContaining('(nothing.md) names no published page'));
     expect(problems).toContainEqual(expect.stringContaining('/nowhere is not a page'));
     expect(problems).toContainEqual(expect.stringContaining('its related essays/nothing names no page'));
     expect(problems).toContainEqual(expect.stringContaining('/essays/selfish: its related names itself'));

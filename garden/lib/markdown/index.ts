@@ -4,7 +4,6 @@
 import type { RehypePlugins, RemarkPlugin, RemarkPlugins } from '@astrojs/markdown-remark';
 import type { Element } from 'hast';
 import rehypeExternalLinks from 'rehype-external-links';
-import remarkDirective from 'remark-directive';
 import wikiLinkPlugin from 'remark-wiki-link';
 import { isExternal } from '../site.ts';
 import type { LinkIndex } from '../linkIndex.ts';
@@ -12,13 +11,9 @@ import rehypeCallouts from './rehype-callouts.ts';
 import rehypeExcerpt from './rehype-excerpt.ts';
 import rehypeHeadingAnchors from './rehype-heading-anchors.ts';
 import rehypeCleanHeadingIds from './rehype-clean-heading-ids.ts';
-import rehypeTaskLists from './rehype-task-lists.ts';
-import remarkDirectives from './remark-directives.ts';
-import remarkFileLinks from './remark-file-links.ts';
 import remarkWikiLinks from './remark-wiki-links.ts';
 
-/** `root` is the site's folder (a page's file links are read from its path there). */
-type PipelineOptions = { index: () => LinkIndex; root: string };
+type PipelineOptions = { index: () => LinkIndex };
 
 /** remark-wiki-link, parsing only: remark-wiki-links resolves the nodes. */
 export const wikiLinkSyntax = (): [RemarkPlugin, unknown][] => [
@@ -28,19 +23,9 @@ export const wikiLinkSyntax = (): [RemarkPlugin, unknown][] => [
   ],
 ];
 
-/**
- * `[[Title]]` links, then links to a page's file (`[text](../essays/x.md)`),
- * both resolved against the link index; then the `:::tabs`, `:::cards` and
- * `:::steps` fences (remark-directive's syntax) made their markup.
- */
-export function wikiRemarkPlugins({ index, root }: PipelineOptions): RemarkPlugins {
-  return [
-    ...wikiLinkSyntax(),
-    remarkDirective,
-    [remarkWikiLinks, { index }],
-    [remarkFileLinks, { index, root }],
-    remarkDirectives,
-  ];
+/** `[[Title]]` links, resolved against the link index. */
+export function wikiRemarkPlugins({ index }: PipelineOptions): RemarkPlugins {
+  return [...wikiLinkSyntax(), [remarkWikiLinks, { index }]];
 }
 
 /**
@@ -65,17 +50,10 @@ export const externalLinks = (siteUrl: string): RehypePlugins => [
 
 /**
  * The rehype plugins: external links; heading ids (GitHub-style, which
- * Astro's own pass keeps, so `headings` and the anchors agree); callouts; task
- * items' checkboxes labelled; the excerpt; then each heading made a link to itself. Astro parses the raw HTML
+ * Astro's own pass keeps, so `headings` and the anchors agree); callouts; the
+ * excerpt; then each heading made a link to itself. Astro parses the raw HTML
  * and optimises the images after these.
  */
 export function wikiRehypePlugins({ siteUrl }: { siteUrl: string }): RehypePlugins {
-  return [
-    ...externalLinks(siteUrl),
-    rehypeCleanHeadingIds,
-    rehypeCallouts,
-    rehypeTaskLists,
-    rehypeExcerpt,
-    rehypeHeadingAnchors,
-  ];
+  return [...externalLinks(siteUrl), rehypeCleanHeadingIds, rehypeCallouts, rehypeExcerpt, rehypeHeadingAnchors];
 }

@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findByKey, keyOf, published, toSiteEntry, type RawEntry, type SiteEntry } from './entry.ts';
-import { fileLinksIn, fileOf, firstHeadingDepth, localTargets, wikiLinksIn } from './links.ts';
+import { firstHeadingDepth, localTargets, wikiLinksIn } from './links.ts';
 import { pathOf, type NavItem, type SiteConfig } from './site.ts';
-import { fileTarget, linkIndex, normaliseTitle, resolveFile, resolveTitle, type LinkIndex } from './linkIndex.ts';
+import { linkIndex, normaliseTitle, resolveTitle, type LinkIndex } from './linkIndex.ts';
 
 const ID = /^[a-z0-9-]+$/;
 const REFERENCE = /^([a-z_]+)\/([a-z0-9-]+)$/;
@@ -71,9 +71,6 @@ function checkLinks({ live, index, pathProblem }: Context): string[] {
     const body = page.body + '\n\n' + (page.quote ?? '');
     for (const title of wikiLinksIn(body))
       if (!resolveTitle(index, title)) problems.push(`${where(page)}: [[${title}]] names no published page.`);
-    for (const link of fileLinksIn(page.body))
-      if (!resolveFile(index, fileTarget(fileOf(page), link)))
-        problems.push(`${where(page)}: (${link}) names no published page.`);
     for (const target of localTargets(body)) {
       const problem = pathProblem(decodeURIComponent(target.split(/[?#]/)[0]!));
       if (problem) problems.push(`${where(page)}: ${problem}`);

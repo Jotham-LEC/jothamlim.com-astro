@@ -2,11 +2,9 @@
 // item whose page is a section's landing page is a folder holding that
 // section's pages, as the collection's `explorer` says: every page (`all`),
 // one row per post type in use (`by-type`), a group per year (`by-year`), a
-// group per category, by `order` then A–Z, "Other" last (`by-category`), or
-// only the pages with a body (`with-body`). At each level single pages come
-// before folders; text-only items holding nothing are dropped, so are
-// drafts. Also the header, drawer and footer links, and which panels a page
-// has.
+// group per category, by `order` then A–Z, "Other" last (`by-category`). At
+// each level single pages come before folders; text-only items holding
+// nothing are dropped, so are drafts. Also the header and drawer links.
 import { findByKey, groupByYear, childrenOf, keyOf, sectionOfLanding, type SiteEntry } from './entry.ts';
 import { naturalCompare } from './natural.ts';
 import { isExternal, pathOf, type NavItem, type SiteConfig } from './site.ts';
@@ -85,8 +83,6 @@ export function explorerRows(live: SiteEntry[], site: SiteConfig): Row[] {
               c.entries.map((p) => row(p)),
             ),
           );
-        case 'with-body':
-          return pages.filter((p) => p.body.trim() !== '').map((p) => row(p));
         case 'all':
           return pages.map((p) => row(p));
       }
@@ -171,29 +167,4 @@ export function menu(live: SiteEntry[], site: SiteConfig, currentUrl: string | n
   return headerLinks(live, site, currentUrl)
     .slice(0, -1)
     .filter((link) => !listed.has(pathOf(link.url)));
-}
-
-/** Whether a page has an Explorer (every page but a room) and a drawer (the Explorer, or a menu of more than one link). */
-export function panels(
-  live: SiteEntry[],
-  site: SiteConfig,
-  room: boolean,
-): { hasExplorer: boolean; hasDrawer: boolean } {
-  const hasExplorer = !room;
-  return { hasExplorer, hasDrawer: hasExplorer || headerLinks(live, site, null).length > 1 };
-}
-
-/** The footer navigation: a heading per top-level item with its children as links. */
-export function footerColumns(
-  live: SiteEntry[],
-  site: SiteConfig,
-): { title: string; children: { title: string; url: string }[] }[] {
-  return site.navigation.footer.map((item) => ({
-    title: item.title ?? findByKey(live, item.entry)?.title ?? '',
-    children: (item.children ?? []).flatMap((child) => {
-      const entry = findByKey(live, child.entry);
-      const url = entry?.url ?? child.url;
-      return url ? [{ title: child.title ?? entry?.title ?? '', url }] : [];
-    }),
-  }));
 }

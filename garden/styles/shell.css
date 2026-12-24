@@ -1,8 +1,7 @@
 /* The page shell (layouts/Layout.astro): the Explorer, the page and the
    rail as a grid from lg, and what reader mode does to it. Reader mode is
    <html data-hide-explorer data-hide-rail> (scripts/reader.ts; the head
-   script sets them before first paint from the last choice). A room
-   (<div class="shell" data-room>) has no columns: it takes the full width.
+   script sets them before first paint from the last choice).
    Plain CSS, as the states are on <html>, which no utility can reach. */
 
 .shell {
@@ -21,32 +20,32 @@
 /* Putting a column away shrinks its track to nothing, so the page eases
    into the space; each track holds its column's 17rem plus the gap. */
 @media (min-width: 64rem) {
-  .shell:not([data-room]) {
+  .shell {
     display: grid;
     grid-template-columns: 19.5rem minmax(0, 1fr);
     overflow-x: clip;
     transition: grid-template-columns 150ms ease-out;
   }
 
-  html[data-hide-explorer] .shell:not([data-room]) {
+  html[data-hide-explorer] .shell {
     grid-template-columns: 0 minmax(0, 1fr);
   }
 }
 
 @media (min-width: 80rem) {
-  .shell:not([data-room]) {
+  .shell {
     grid-template-columns: 19.5rem minmax(0, 1fr) 19.5rem;
   }
 
-  html[data-hide-explorer] .shell:not([data-room]) {
+  html[data-hide-explorer] .shell {
     grid-template-columns: 0 minmax(0, 1fr) 19.5rem;
   }
 
-  html[data-hide-rail] .shell:not([data-room]) {
+  html[data-hide-rail] .shell {
     grid-template-columns: 19.5rem minmax(0, 1fr) 0;
   }
 
-  html[data-hide-explorer][data-hide-rail] .shell:not([data-room]) {
+  html[data-hide-explorer][data-hide-rail] .shell {
     grid-template-columns: 0 minmax(0, 1fr) 0;
   }
 }
@@ -72,10 +71,10 @@
   backdrop-filter: blur(2px);
 }
 
-/* From lg, outside a room, it is the sticky left column instead, shown
+/* From lg it is the sticky left column instead, shown
    whether or not the popover is open; reader mode slides it away. */
 @media (min-width: 64rem) {
-  .shell:not([data-room]) #explorer {
+  .shell #explorer {
     display: block;
     position: sticky;
     inset: auto;
@@ -91,7 +90,7 @@
       visibility 150ms;
   }
 
-  html[data-hide-explorer] .shell:not([data-room]) #explorer {
+  html[data-hide-explorer] .shell #explorer {
     visibility: hidden;
     translate: -1rem 0;
     opacity: 0;

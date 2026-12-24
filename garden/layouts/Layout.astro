@@ -4,7 +4,7 @@
 import { Font } from 'astro:assets';
 import { garden, site, type AstroEntry } from '../lib/load.ts';
 import type { PageInfo } from '../lib/pageInfo.ts';
-import { headerLinks, markCurrent, menu, panels, footerColumns } from '../lib/explorer.ts';
+import { headerLinks, markCurrent, menu } from '../lib/explorer.ts';
 import { seoFor } from '../lib/seo.ts';
 import Drawer from '../components/Drawer.astro';
 import Footer from '../components/Footer.astro';
@@ -23,14 +23,12 @@ type Props = {
   info?: PageInfo | null;
   /** The page's address. Never `Astro.url`: `build.format: 'file'` makes that `/x.html`. */
   path: string;
-  /** Full width, no Explorer column and no rail; its whole <main> goes into the search index. */
-  room?: boolean;
   /** Head overrides: a title (also renames an entry's later pages), a description, noindex, the HTTP status. */
   seo?: { title?: string; description?: string; noindex?: boolean; status?: number };
   /** The status line's text. */
   statusline?: string | null;
 };
-const { entry = null, info = null, path, room = false, seo = {}, statusline = null } = Astro.props;
+const { entry = null, info = null, path, seo = {}, statusline = null } = Astro.props;
 const { siteEntryOf, live, explorer } = await garden();
 const page = entry ? siteEntryOf(entry) : null;
 const head = seoFor(site, live, {
@@ -41,10 +39,9 @@ const head = seoFor(site, live, {
   description: seo.description,
   noindex: seo.noindex,
 });
-const { hasExplorer, hasDrawer } = panels(live, site, room);
-const rows = hasExplorer ? markCurrent(explorer, page, path) : [];
+const rows = markCurrent(explorer, page, path);
 const links = headerLinks(live, site, path);
-const hasRail = Astro.slots.has('rail') && !room;
+const hasRail = Astro.slots.has('rail');
 // Google Tag Manager, in production builds only.
 const gtmId = import.meta.env.PROD ? (site.marketing.gtmId ?? null) : null;
 ---
@@ -57,18 +54,16 @@ const gtmId = import.meta.env.PROD ? (site.marketing.gtmId ?? null) : null;
     {gtmId && <Gtm id={gtmId} part="head" />}
     <Head head={head} feed={info?.feedUrl ? { title: info.feedTitle!, url: info.feedUrl } : null} />
     <slot name="head" />
-    {/* Before first paint: the chosen theme, and the panels put away last time (reader mode, when the site has it:
-        without its button, a kept choice would hide them for good). */}
-    <script is:inline define:vars={{ readerMode: site.headerTools?.reader !== false }}>
+    {/* Before first paint: the chosen theme, and the panels put away last time (reader mode). */}
+    <script is:inline>
       (function () {
         try {
           var t = localStorage.getItem('theme');
           if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-          if (readerMode)
-            ['explorer', 'rail'].forEach(function (panel) {
-              if (localStorage.getItem('hide-' + panel) === 'on')
-                document.documentElement.setAttribute('data-hide-' + panel, '');
-            });
+          ['explorer', 'rail'].forEach(function (panel) {
+            if (localStorage.getItem('hide-' + panel) === 'on')
+              document.documentElement.setAttribute('data-hide-' + panel, '');
+          });
         } catch (e) {}
       })();
     </script>
@@ -76,7 +71,7 @@ const gtmId = import.meta.env.PROD ? (site.marketing.gtmId ?? null) : null;
     <Font cssVariable="--font-aporetic-sans" preload={[{ style: 'normal' }]} />
     <Font cssVariable="--font-aporetic-mono" />
   </head>
-  <body class:list={['min-h-screen font-sans antialiased', { 'bg-terminal': room }]}>
+  <body class="min-h-screen font-sans antialiased">
     {gtmId && <Gtm id={gtmId} part="body" />}
     <a
       class="bg-button-bg text-button-fg fixed top-2 left-2 z-100 -translate-y-[200%] rounded-lg px-3.5 py-2 font-semibold focus-visible:translate-y-0"
@@ -85,22 +80,16 @@ const gtmId = import.meta.env.PROD ? (site.marketing.gtmId ?? null) : null;
       Skip to content
     </a>
 
-    <Header room={room} hasExplorer={hasExplorer} hasDrawer={hasDrawer} links={links} />
+    <Header links={links} />
 
-    <div class="shell" data-room={room ? '' : undefined}>
-      {hasDrawer && <Drawer rows={rows} menu={menu(live, site, path, rows)} room={room} />}
+    <div class="shell">
+      <Drawer rows={rows} menu={menu(live, site, path, rows)} />
 
-      {room ? (
-        <main id="main" tabindex="-1" class="py-10 focus:outline-none sm:py-14" data-pagefind-body>
+      <div class="min-w-0 py-8 lg:py-10">
+        <main id="main" tabindex="-1" class="mx-auto max-w-[72ch] focus:outline-none">
           <slot />
         </main>
-      ) : (
-        <div class="min-w-0 py-8 lg:py-10">
-          <main id="main" tabindex="-1" class="mx-auto max-w-[72ch] focus:outline-none">
-            <slot />
-          </main>
-        </div>
-      )}
+      </div>
       {hasRail && (
         <aside id="rail" aria-label="About this page">
           <div class="xl:h-full xl:overflow-y-auto xl:py-10 xl:pl-6">
@@ -112,7 +101,7 @@ const gtmId = import.meta.env.PROD ? (site.marketing.gtmId ?? null) : null;
 
     <Palette live={live} />
     <Keys />
-    <Statusline path={path} statusline={statusline} room={room} />
-    <Footer columns={footerColumns(live, site)} text={site.footerText} room={room} />
+    <Statusline path={path} statusline={statusline} />
+    <Footer text={site.footerText} />
   </body>
 </html>

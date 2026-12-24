@@ -55,7 +55,6 @@ function keepScroll(explorer: HTMLElement) {
 /** The open drawer: the page behind it inert and focus on the current page; put away when the column takes over. */
 function bindDrawer(explorer: HTMLElement) {
   const column = window.matchMedia('(min-width: 64rem)');
-  const room = explorer.closest('[data-room]') !== null;
   const behind = [
     document.getElementById('main')?.closest('.shell > *'),
     document.getElementById('rail'),
@@ -65,8 +64,8 @@ function bindDrawer(explorer: HTMLElement) {
   // inert for a moment after the drawer has gone.
   explorer.addEventListener('beforetoggle', (event) => {
     const opened = (event as ToggleEvent).newState === 'open';
-    // From lg outside a room the Explorer is a column, not a drawer over the page.
-    for (const el of behind) el.inert = opened && (room || !column.matches);
+    // From lg the Explorer is a column, not a drawer over the page.
+    for (const el of behind) el.inert = opened && !column.matches;
   });
   // Focus once the drawer is showing.
   explorer.addEventListener('toggle', (event) => {
@@ -76,7 +75,7 @@ function bindDrawer(explorer: HTMLElement) {
     current?.focus();
   });
   column.addEventListener('change', () => {
-    if (column.matches && !room && explorer.matches(':popover-open')) explorer.hidePopover();
+    if (column.matches && explorer.matches(':popover-open')) explorer.hidePopover();
   });
 }
 

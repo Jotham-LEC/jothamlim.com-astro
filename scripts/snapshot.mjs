@@ -10,7 +10,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const site = 'jothamlim';
 const [out] = process.argv.slice(2);
 if (!out) {
   console.error('Usage: node scripts/snapshot.mjs <out.json>');
@@ -119,7 +118,6 @@ const sitemap = fs.existsSync(path.join(dist, 'sitemap-0.xml'))
 const graph = fs.existsSync(path.join(dist, 'graph.json')) ? JSON.parse(read('graph.json')) : null;
 
 const snapshot = {
-  site,
   pages,
   feeds,
   sitemap,

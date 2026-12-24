@@ -170,15 +170,11 @@ describe('explorer and navigation', () => {
     expect(urlsIn(rows[2]!)).toEqual(['/essays', '/essays/newer', '/essays/older']);
   });
   it('opens the folders that hold the current page', () => {
-    const marked = markCurrent(rows, at('/essays/older'), '/essays/older');
+    const marked = markCurrent(rows, at('/essays/older'));
     expect(marked[2]!.isOpen).toBe(true);
     expect(marked[2]!.children.find((c) => c.isCurrent)?.url).toBe('/essays/older');
     expect(marked[1]!.isOpen).toBe(false);
-    // A later page of a landing (/essays/2) opens its folder, but is not the landing itself.
-    const later = markCurrent(rows, at('/essays'), '/essays/2');
-    expect(later[2]!.isOpen).toBe(true);
-    expect(later[2]!.isCurrent).toBe(false);
-    expect(markCurrent(rows, at('/essays'), '/essays')[2]!.isCurrent).toBe(true);
+    expect(markCurrent(rows, at('/essays'))[2]!.isCurrent).toBe(true);
   });
   it('groups by category, in the config order, by order then A–Z, the rest as Other, on either entry model', () => {
     // Astro's entries keep their fields in `data`, as a site's view holds them.
@@ -305,12 +301,11 @@ describe('pager, breadcrumbs, info, outline', () => {
   });
   it('walks the address for breadcrumbs, and draws the parents only', () => {
     expect(breadcrumbs('/essays/older', live).map((c) => c.url)).toEqual(['/', '/essays', '/essays/older']);
-    expect(breadcrumbs('/essays/type/x', live).map((c) => c.url)).toEqual(['/', '/essays']);
+    expect(breadcrumbs('/essays/missing', live).map((c) => c.url)).toEqual(['/', '/essays']);
     expect(parents('/essays/older', live).map((c) => c.url)).toEqual(['/', '/essays']);
     expect(parents('/essays', live).map((c) => c.url)).toEqual(['/']);
-    // A page with no entry at its address keeps its parent: a type listing, a later page of a landing.
-    expect(parents('/essays/type/x', live).map((c) => c.url)).toEqual(['/', '/essays']);
-    expect(parents('/essays/2', live).map((c) => c.url)).toEqual(['/', '/essays']);
+    // An address with no entry keeps its parent.
+    expect(parents('/essays/missing', live).map((c) => c.url)).toEqual(['/', '/essays']);
   });
   it('describes a page: eyebrow, feed, source', () => {
     const info = pageInfo(at('/essays/older'), site);
@@ -352,7 +347,7 @@ describe('head and generated files', () => {
     expect(home.image?.url).toBe('https://garden.test/og.png');
     const listing = head({
       page: null,
-      path: '/essays/type/x',
+      path: '/essays/missing',
       site,
       live,
       overrides: { title: 'X', description: 'D' },

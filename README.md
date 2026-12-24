@@ -40,7 +40,7 @@ build. `npm run note "Text"` writes a new note.
 
 ```sh
 npm run check        # types
-npm test             # the code, and every page's links and references
+npm test             # the code, and every page's links
 npm run build        # the site into dist/
 npm run preview      # the build at :4331
 ```

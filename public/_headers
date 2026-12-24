@@ -9,7 +9,7 @@
 
 # Security headers on every response. The CSP leaves scripts alone (GTM and the
 # inline scripts would need hashes): it only stops framing, <base> and plugins.
-# Content-Signal repeats robots.txt's policy on every response, which Cloudflare's
+# Content-Signal repeats the zone's managed robots.txt policy on every response, which Cloudflare's
 # Markdown for Agents keeps (without it, its Markdown pages say ai-train=yes).
 /*
   Strict-Transport-Security: max-age=31536000

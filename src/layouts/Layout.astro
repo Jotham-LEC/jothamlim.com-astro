@@ -36,7 +36,7 @@ const head = seoFor(site, live, {
   status: seo.status ?? 200,
   title: seo.title,
 });
-const rows = markCurrent(explorer, page, path);
+const rows = markCurrent(explorer, page);
 const links = headerLinks(live, site, path);
 const hasRail = Astro.slots.has('rail');
 // Google Tag Manager, in production builds only.

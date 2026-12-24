@@ -123,13 +123,12 @@ export function groupByCategory<T>(
  * Marks the current page's row and opens every row holding it. A page at another address than its entry's opens
  * the entry's row but is not that page.
  */
-export function markCurrent(rows: Row[], current: SiteEntry | null, url: string): Row[] {
+export function markCurrent(rows: Row[], current: SiteEntry | null): Row[] {
   const currentId = current ? keyOf(current) : null;
   return rows.map((r) => {
-    const children = markCurrent(r.children, current, url);
-    const isEntry = r.id !== null && r.id === currentId;
-    const isCurrent = isEntry && r.url === url;
-    return { ...r, children, isCurrent, isOpen: isEntry || isCurrent || children.some((c) => c.isCurrent || c.isOpen) };
+    const children = markCurrent(r.children, current);
+    const isCurrent = r.id !== null && r.id === currentId;
+    return { ...r, children, isCurrent, isOpen: isCurrent || children.some((c) => c.isCurrent || c.isOpen) };
   });
 }
 

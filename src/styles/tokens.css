@@ -25,7 +25,7 @@
        the ink on it clears 4.5:1. */
   --brand-whatsapp: #25d366;
 
-  /* Roles. Links, the active tab and TOC entry, callouts and focus rings
+  /* Roles. Links, the active TOC entry, callouts and focus rings
        take the accent; buttons, the active sidebar row and text selection
        take the yellow, so the brand colour shows in both modes. */
   --site-accent: var(--brand-accent);

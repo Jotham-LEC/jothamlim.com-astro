@@ -4,7 +4,7 @@
 # callouts and raw HTML are saved exactly as written.
 # Pictures go to src/assets/media, written into the front matter
 # as ../../assets/media/… (every collection is one folder deep, as Astro's
-# image() wants). garden/tests/pages-cms.test.ts keeps this file in
+# image() wants). tests/pages-cms.test.ts keeps this file in
 # step with the site: every collection, every front-matter key, every choice.
 
 settings:
@@ -54,12 +54,6 @@ components:
         type: select
         description: "`profile` on a person's home page only."
         options: { values: [profile] }
-  reference:
-    type: string
-    list: true
-    pattern:
-      regex: '^[a-z_]+/[\w-]+$'
-      message: 'collection/id, such as wiki/what-is-a-domain'
   body:
     type: code
     label: Body

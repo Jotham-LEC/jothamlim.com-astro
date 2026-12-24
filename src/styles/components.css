@@ -1,7 +1,6 @@
 /* Styles for markup no component writes, so no component can carry a utility
    for it: what the Markdown plugins emit (src/lib/markdown), what content
-   authors write in raw HTML, what the JS builds (palette results, hover
-   previews) and the state classes it toggles on that markup. Everything a
+   authors write in raw HTML, what the JS builds (palette results) and the state classes it toggles on that markup. Everything a
    component writes, including its states (`group-[.is-collapsed]/folder:`,
    `[&.is-active]:`, `print:`), is utilities in the .astro files, and the
    shell's layout is shell.css; rendered Markdown's own look is the typography plugin,
@@ -173,11 +172,6 @@
 
   .button-secondary {
     @apply border-subtle text-heading! hover:bg-bg border bg-transparent hover:brightness-100;
-  }
-
-  /* A WhatsApp link: filled in WhatsApp's green, a call to action beside the yellow one. */
-  .button-whatsapp {
-    @apply bg-whatsapp-bg text-whatsapp-fg!;
   }
 
   .button + .button {

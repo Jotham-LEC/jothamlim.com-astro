@@ -1,12 +1,13 @@
 // jothamlim.com's smoke steps (`npm run smoke`, against `astro preview` on
 // PREVIEW_URL, else :4331): console errors, the theme toggle, reader mode,
 // code blocks and their copy button, the portfolio's jump links and width, the Pagefind palette (over an open
-// drawer too), Explorer folders, the graph and its resize, the keys card
-// (with the drawer open too), heading anchors, the notes stream, the 404's
+// drawer too), Explorer folders, the graph and its resize, heading anchors, the notes stream, the 404's
 // suggestions, and the drawer below lg, with and without JavaScript. With
-// screenshots.
+// screenshots. Any console error fails the run. Needs Playwright's
+// browsers: `npx playwright install chromium` once.
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { smoke } from '../garden/tests/smoke.mjs';
+import { chromium } from 'playwright';
 
 const ignoreError = (url, text) => text.includes('404') && url.includes('/essays/being-personal');
 
@@ -77,10 +78,10 @@ async function run({ page, BASE, check, shots }) {
   await page.click('[data-reader-toggle]');
 
   // Explorer folder toggle
-  const folder = page.locator('#explorer li[data-path="/notes"] button').first();
-  const before = await page.locator('#explorer li[data-path="/notes"]').getAttribute('class');
+  const folder = page.locator('#explorer li[data-path="/essays"] button').first();
+  const before = await page.locator('#explorer li[data-path="/essays"]').getAttribute('class');
   await folder.click();
-  const after = await page.locator('#explorer li[data-path="/notes"]').getAttribute('class');
+  const after = await page.locator('#explorer li[data-path="/essays"]').getAttribute('class');
   check('explorer folder toggles', before !== after);
 
   // The portfolio: each jump link has its section, and it fits a phone.
@@ -172,14 +173,7 @@ async function run({ page, BASE, check, shots }) {
   await page.keyboard.press('Escape');
   check('escape closes the palette', !(await page.locator('#palette').evaluate((d) => d.open)));
 
-  // Keys card (on a fresh page, with nothing focused)
-  await page.goto(`${BASE}/career`, { waitUntil: 'networkidle' });
-  await page.keyboard.type('?');
-  await page.waitForTimeout(200);
-  check('keys card opens with ?', await page.locator('#keys').evaluate((d) => d.open));
-  await page.keyboard.press('Escape');
-
-  // Heading anchor + callout + popover markup on home
+  // Heading anchor + callout on home
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   check('home callout', (await page.locator('.callout-note .callout-title').textContent()) === 'About Me');
   check('heading anchors', (await page.locator('main h2 a.anchor').count()) > 0);
@@ -215,7 +209,7 @@ async function run({ page, BASE, check, shots }) {
   );
   await page.screenshot({ path: `${shots}/404.png` });
 
-  // The drawer below lg: a popover; the palette over it; the keys card over it.
+  // The drawer below lg: a popover; the palette over it.
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto(`${BASE}/essays`, { waitUntil: 'networkidle' });
   await page.click('button[popovertarget="explorer"]');
@@ -259,6 +253,31 @@ async function run({ page, BASE, check, shots }) {
   );
   check('explorer links reachable without JavaScript', (await plain.locator('#explorer a').count()) > 5);
   await noJs.close();
+}
+
+/**
+ * @param {{ base: string, shots: string, run: Function, ignoreError?: (url: string, text: string) => boolean }} options
+ */
+async function smoke({ base, shots, run, ignoreError = () => false }) {
+  fs.mkdirSync(shots, { recursive: true });
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !ignoreError(page.url(), m.text())) errors.push(`${page.url()}: ${m.text()}`);
+  });
+  page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
+  const results = [];
+  const check = (name, ok, detail = '') => {
+    results.push(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` (${detail})` : ''}`);
+  };
+
+  await run({ page, BASE: base, check, shots });
+
+  await browser.close();
+  console.log(results.join('\n'));
+  console.log(errors.length ? `\nConsole errors:\n${errors.join('\n')}` : '\nNo console errors.');
+  process.exit(results.some((r) => r.startsWith('FAIL')) || errors.length ? 1 : 0);
 }
 
 await smoke({

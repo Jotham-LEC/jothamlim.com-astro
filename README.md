@@ -1,8 +1,8 @@
 # jothamlim.com
 
 The source of [jothamlim.com](https://jothamlim.com): an [Astro](https://astro.build)
-site, the owner's digital garden. `garden/` is the layer that makes it one
-(Explorer, wiki links, backlinks, graph, search); `src/` is the site.
+site, the owner's digital garden (Explorer, wiki links, backlinks, graph,
+search). Everything is in `src/`; AGENTS.md maps it.
 
 ## Quick start
 
@@ -23,14 +23,13 @@ essay:
 ---
 title: Why I write
 date: 2026-10-22
-description: One line, for search results and the share card.
+description: One line, for search results and link previews.
 image: ../../assets/media/essays/why-i-write/cover.jpg
 ---
 
 ## The reason
 
-Link the site's other pages by title: [[Writing shorter]], or by
-their file, which Emacs follows with C-c C-o: [Writing shorter](../notes/writing-shorter.md).
+Link the site's other pages by title: [[Writing shorter]].
 ```
 
 Pictures go under `src/assets/media/` and are referenced with a relative
@@ -41,7 +40,7 @@ build. `npm run note "Text"` writes a new note.
 
 ```sh
 npm run check        # types
-npm test             # the code, and every page's links and references
+npm test             # the code, and every page's links
 npm run build        # the site into dist/
 npm run preview      # the build at :4331
 ```

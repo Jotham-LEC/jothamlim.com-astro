@@ -1,10 +1,10 @@
 # Pages CMS (https://pagescms.org/docs/configuration/): the site's content
 # collections, their fields as src/content.config.ts has them.
 # The body is a Markdown code editor, not rich text, so [[wiki links]],
-# :::directives, callouts and raw HTML are saved exactly as written.
+# callouts and raw HTML are saved exactly as written.
 # Pictures go to src/assets/media, written into the front matter
 # as ../../assets/media/… (every collection is one folder deep, as Astro's
-# image() wants). garden/tests/pages-cms.test.ts keeps this file in
+# image() wants). tests/pages-cms.test.ts keeps this file in
 # step with the site: every collection, every front-matter key, every choice.
 
 settings:
@@ -54,13 +54,6 @@ components:
         type: select
         description: "`profile` on a person's home page only."
         options: { values: [profile] }
-      - { name: noindex, type: boolean, description: Keep the page out of search engines, the sitemap and llms.txt. }
-  reference:
-    type: string
-    list: true
-    pattern:
-      regex: '^[a-z_]+/[\w-]+$'
-      message: 'collection/id, such as wiki/what-is-a-domain'
   body:
     type: code
     label: Body

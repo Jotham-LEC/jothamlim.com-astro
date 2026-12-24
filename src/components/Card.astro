@@ -1,11 +1,11 @@
 ---
 // One note in the stream, as a timeline shows a post: a date badge linking to
-// the note, the type icon linking to that type's listing, then the note whole.
+// the note, the type icon, then the note whole.
 import { render, type CollectionEntry } from 'astro:content';
-import { badge, longDate } from '@garden/lib/dates.ts';
-import { urlOf } from '@garden/lib/load.ts';
-import Prose from '@garden/components/Prose.astro';
-import { site } from '@site/site.config.ts';
+import { badge, longDate } from '../lib/dates.ts';
+import { urlOf } from '../lib/load.ts';
+import Prose from './Prose.astro';
+import { site } from '../site.config.ts';
 import Icon from './Icon.astro';
 type Props = { note: CollectionEntry<'notes'> };
 const { note } = Astro.props;
@@ -28,13 +28,9 @@ const { Content } = await render(note);
       </span>
       <span class="text-base font-extrabold sm:text-3xl">{posted.day}</span>
     </a>
-    <a
-      class="text-muted hover:text-accent block size-6"
-      href={`/notes/type/${type}`}
-      aria-label={`All ${typeTitle.toLowerCase()} notes`}
-    >
+    <span class="text-muted block size-6" role="img" aria-label={`${typeTitle} note`}>
       <Icon type={type} />
-    </a>
+    </span>
   </div>
   <div class="rounded-site border-rule bg-bg-elev flex flex-col gap-4 overflow-hidden border px-6 py-5">
     <Prose>

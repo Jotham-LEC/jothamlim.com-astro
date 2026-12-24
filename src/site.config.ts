@@ -1,6 +1,6 @@
 // jothamlim.com: what the garden needs to know about the site (the shape is
-// garden/lib/site.ts), and the site's own settings.
-import type { SiteConfig } from '@garden/lib/site.ts';
+// src/lib/site.ts), and the site's own settings.
+import type { SiteConfig } from './lib/site.ts';
 
 export const site = {
   name: 'Jotham Lim',
@@ -21,7 +21,7 @@ export const site = {
       article: true,
       feed: true,
       order: 'date',
-      explorer: 'by-type',
+      explorer: 'none',
       types: { text: 'Text', photo: 'Photo' },
       graphColour: 2,
     },
@@ -63,7 +63,6 @@ export const site = {
       { title: 'Portfolio', url: '/projects' },
       { title: 'Work with me', url: 'https://cothinking.com.my' },
     ],
-    footer: [],
   },
   // The old site's addresses and where they go (Astro writes each as a meta-refresh page; the
   // content check confirms each target exists). /blog/{slug} is src/pages/blog/[slug].astro.
@@ -78,13 +77,16 @@ export const site = {
     '/notes/omnifocus-is-not-a-todo-app-its-a-can-do-app': '/essays/omnifocus-is-not-a-todo-app-its-a-can-do-app',
     '/notes/the-most-correct-stance-on-ai': '/essays/the-most-correct-stance-on-ai',
     '/notes/writing-shorter': '/essays/writing-shorter',
+    // The notes were paged and listed by type until they became one page.
+    '/notes/2': '/notes',
+    '/notes/type/text': '/notes',
+    '/notes/type/photo': '/notes',
   },
   otherSite: { name: 'CoThinking', url: 'https://cothinking.com.my' },
   seo: {
     defaultDescription:
       "Hi! I'm Jotham, Head of Global Marketing at Moojing, a certified career coach, and I run CoThinking, my web, IT and marketing practice. I write about marketing, tech and work.",
     publisher: {
-      type: 'Person',
       alternateName: ['Jotham Lim Ee Chen'],
       jobTitle: 'Head of Global Marketing',
       worksFor: [{ name: 'Moojing', url: 'https://moojing-global.com' }],

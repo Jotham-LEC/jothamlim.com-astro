@@ -2,8 +2,8 @@
 // An entry of the projects collection: the page, its facts under the title.
 import type { InferGetStaticPropsType } from 'astro';
 import { getCollection, render } from 'astro:content';
-import Entry from '@garden/components/Entry.astro';
-import ProjectFacts from '@site/components/ProjectFacts.astro';
+import Entry from '../../components/Entry.astro';
+import ProjectFacts from '../../components/ProjectFacts.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('projects', (e) => !e.data.draft);

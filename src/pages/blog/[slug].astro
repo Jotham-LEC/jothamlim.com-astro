@@ -6,7 +6,7 @@
 // it makes the refresh instant, which Google reads as permanent (a 302 waits 2s).
 import type { InferGetStaticPropsType } from 'astro';
 import { getCollection } from 'astro:content';
-import { urlOf } from '@garden/lib/load.ts';
+import { urlOf } from '../../lib/load.ts';
 
 export async function getStaticPaths() {
   const collections = ['essays', 'publications'] as const;

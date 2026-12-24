@@ -4,16 +4,16 @@
 // videos are picture cards, the rest rows. The journalism is its own
 // collection, so its section, after the videos, is written here.
 import { getCollection, getEntry, render } from 'astro:content';
-import { year } from '@garden/lib/dates.ts';
-import { groupByCategory } from '@garden/lib/explorer.ts';
-import { describeEntry, urlOf } from '@garden/lib/load.ts';
-import Entry from '@garden/components/Entry.astro';
-import HeadingLink from '@garden/components/HeadingLink.astro';
-import ProjectCard from '@site/components/ProjectCard.astro';
-import { newestFirst } from '@site/lib/listing.ts';
-import { site } from '@site/site.config.ts';
-import theEdge from '@site/assets/media/projects/elsewhere/the-edge.jpg';
-import ultimateCircle from '@site/assets/media/projects/elsewhere/ultimate-circle.webp';
+import { year } from '../../lib/dates.ts';
+import { groupByCategory } from '../../lib/explorer.ts';
+import { describeEntry, urlOf } from '../../lib/load.ts';
+import Entry from '../../components/Entry.astro';
+import HeadingLink from '../../components/HeadingLink.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { newestFirst } from '../../lib/listing.ts';
+import { site } from '../../site.config.ts';
+import theEdge from '../../assets/media/projects/elsewhere/the-edge.jpg';
+import ultimateCircle from '../../assets/media/projects/elsewhere/ultimate-circle.webp';
 
 const landing = (await getEntry('pages', 'projects'))!;
 const { Content, headings } = await render(landing);
@@ -36,7 +36,7 @@ const picks = (
       'china-retailers-spruce-stores-price-wars-persist',
     ].map((id) => getEntry('publications', id)),
   )
-).filter((p) => p !== undefined);
+).filter((p): p is NonNullable<typeof p> => p !== undefined && !p.data.draft);
 
 const sections = groups.map(({ handle, title }) => ({ id: handle, title }));
 sections.splice(sections.findIndex((s) => s.id === 'videos') + 1, 0, { id: 'writing', title: 'Writing' });
@@ -44,11 +44,7 @@ const meta = (page: (typeof projects)[number]['page']) =>
   [page.data.client, year(page.data.date)].filter(Boolean).join(' · ');
 ---
 
-<Entry
-  entry={landing}
-  headings={headings}
-  extraHeadings={sections.map((s) => ({ level: 2, id: s.id, text: s.title }))}
->
+<Entry entry={landing} headings={headings} extraHeadings={sections.map((s) => ({ level: 2, id: s.id, text: s.title }))}>
   <Content />
   <Fragment slot="after-body">
     <nav class="not-prose mt-6" aria-label="Kinds of work">

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // `node scripts/snapshot.mjs <out.json>`: what the built site says, page by
 // page, so a refactor can be checked against the build before it
-// (scripts/diff-snapshot.mjs). Reads dist (dist/client when built with an adapter): for each HTML page its
+// (scripts/diff-snapshot.mjs). Reads dist/: for each HTML page its
 // head (title, description, canonical, robots, og:type, og:image, the JSON-LD
 // node types), every <meta> as `head`, the JSON-LD graph whole as `jsonld`,
 // headings (level, id, text), internal links, the text of <main> as `body`,
@@ -9,15 +9,13 @@
 // the sitemap's addresses; the graph's nodes and links.
 import fs from 'node:fs';
 import path from 'node:path';
-import { builtDir } from './dist.mjs';
 
-const site = 'jothamlim';
 const [out] = process.argv.slice(2);
 if (!out) {
   console.error('Usage: node scripts/snapshot.mjs <out.json>');
   process.exit(2);
 }
-const dist = builtDir(path.resolve('.'));
+const dist = path.resolve('dist');
 if (!fs.existsSync(path.join(dist, 'index.html'))) {
   console.error(`${dist} has no build: run \`npm run build\` first.`);
   process.exit(2);
@@ -120,7 +118,6 @@ const sitemap = fs.existsSync(path.join(dist, 'sitemap-0.xml'))
 const graph = fs.existsSync(path.join(dist, 'graph.json')) ? JSON.parse(read('graph.json')) : null;
 
 const snapshot = {
-  site,
   pages,
   feeds,
   sitemap,

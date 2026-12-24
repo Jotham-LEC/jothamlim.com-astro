@@ -1,0 +1,16 @@
+---
+// /notes: the landing page's text, then every note, newest first.
+import { getEntry, render } from 'astro:content';
+import Entry from '../../components/Entry.astro';
+import Stream from '../../components/Stream.astro';
+import { newestFirst } from '../../lib/listing.ts';
+
+const notes = await newestFirst('notes');
+const landing = (await getEntry('pages', 'notes'))!;
+const { Content, headings } = await render(landing);
+---
+
+<Entry entry={landing} headings={headings}>
+  <Content />
+  <Stream slot="after-article" notes={notes} />
+</Entry>

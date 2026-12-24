@@ -21,9 +21,9 @@ type CollectionConfig = {
   order: 'date' | 'order';
   /**
    * What the section's Explorer folder holds: every page (`all`, the default), a group per year, a group per
-   * `category` (`categories`, in order), or a row per post type in use (`types`).
+   * `category` (`categories`, in order), or nothing (`none`: the landing page alone).
    */
-  explorer?: 'all' | 'by-year' | 'by-category' | 'by-type';
+  explorer?: 'all' | 'by-year' | 'by-category' | 'none';
   categories?: Record<string, string>;
   /** Post types (an entry's `type`), handle → title, the first the default. A collection with types is a stream of posts, like notes: its pages are paged by date and print no "last updated". */
   types?: Record<string, string>;

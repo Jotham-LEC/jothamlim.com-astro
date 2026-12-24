@@ -44,7 +44,11 @@ describe('the site', () => {
     const rows = explorerRows(live, s.site);
     const folders = rows.filter((r) => r.kind === 'folder');
     expect(folders.length).toBeGreaterThan(0);
-    for (const folder of folders) expect(folder.children.length, folder.title).toBeGreaterThan(0);
+    // A section whose folder lists none of its pages (`explorer: 'none'`) is the one empty folder.
+    const listsNone = (id: string | null) =>
+      Object.values(s.site.collections).some((c) => c.explorer === 'none' && id === `pages/${c.landing}`);
+    for (const folder of folders.filter((f) => !listsNone(f.id)))
+      expect(folder.children.length, folder.title).toBeGreaterThan(0);
     const index = linkIndex(live);
     const graph = buildGraph(live, s.site, index);
     expect(graph.nodes.length).toBe(live.length);

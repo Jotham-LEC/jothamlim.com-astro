@@ -21,7 +21,7 @@ export const site = {
       article: true,
       feed: true,
       order: 'date',
-      explorer: 'by-type',
+      explorer: 'none',
       types: { text: 'Text', photo: 'Photo' },
       graphColour: 2,
     },
@@ -77,6 +77,10 @@ export const site = {
     '/notes/omnifocus-is-not-a-todo-app-its-a-can-do-app': '/essays/omnifocus-is-not-a-todo-app-its-a-can-do-app',
     '/notes/the-most-correct-stance-on-ai': '/essays/the-most-correct-stance-on-ai',
     '/notes/writing-shorter': '/essays/writing-shorter',
+    // The notes were paged and listed by type until they became one page.
+    '/notes/2': '/notes',
+    '/notes/type/text': '/notes',
+    '/notes/type/photo': '/notes',
   },
   otherSite: { name: 'CoThinking', url: 'https://cothinking.com.my' },
   seo: {

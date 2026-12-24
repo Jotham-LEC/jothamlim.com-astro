@@ -1,7 +1,7 @@
 // The Explorer: the site as one tree, from the `explorer` navigation. A nav
 // item whose page is a section's landing page is a folder holding that
 // section's pages, as the collection's `explorer` says: every page (`all`),
-// one row per post type in use (`by-type`), a group per year (`by-year`), a
+// none (`none`), a group per year (`by-year`), a
 // group per category, by `order` then A–Z, "Other" last (`by-category`). At
 // each level single pages come before folders; text-only items holding
 // nothing are dropped, so are drafts. Also the header and drawer links.
@@ -13,7 +13,7 @@ export type Row = {
   id: string | null;
   title: string;
   url: string | null;
-  kind: 'page' | 'folder' | 'type';
+  kind: 'page' | 'folder';
   isCurrent: boolean;
   isOpen: boolean;
   children: Row[];
@@ -28,13 +28,15 @@ const row = (page: SiteEntry | null, title?: string): Row => ({
   isOpen: false,
   children: [],
 });
-const group = (
-  title: string,
-  url: string | null,
-  children: Row[],
-  id: string | null = null,
-  kind: Row['kind'] = 'folder',
-): Row => ({ id, title, url, kind, isCurrent: false, isOpen: false, children });
+const group = (title: string, url: string | null, children: Row[], id: string | null = null): Row => ({
+  id,
+  title,
+  url,
+  kind: 'folder',
+  isCurrent: false,
+  isOpen: false,
+  children,
+});
 
 /** The whole tree, from the published entries. */
 export function explorerRows(live: SiteEntry[], site: SiteConfig): Row[] {
@@ -63,10 +65,8 @@ export function explorerRows(live: SiteEntry[], site: SiteConfig): Row[] {
     const pages = childrenOf(section, live, site);
     const children = (): Row[] => {
       switch (config.explorer ?? 'all') {
-        case 'by-type':
-          return noteTypesInUse(live, section, config.types ?? {}).map(([handle, name]) =>
-            group(name, `${landing.url}/type/${handle}`, [], null, 'type'),
-          );
+        case 'none':
+          return [];
         case 'by-year':
           return groupByYear(pages).map(([y, pieces]) =>
             group(
@@ -119,22 +119,16 @@ export function groupByCategory<T>(
   return out;
 }
 
-/** The post types with a published entry, as `[handle, title]` in the config's order. */
-function noteTypesInUse(live: SiteEntry[], collection: string, types: Record<string, string>): [string, string][] {
-  const inUse = new Set(live.filter((e) => e.collection === collection).map((e) => e.type));
-  return Object.entries(types).filter(([handle]) => inUse.has(handle));
-}
-
 /**
- * Marks the current page's row and opens every row holding it. A type's listing has no page, so it is current by
- * address. A page at another address than its entry's (/notes/2) opens the entry's row but is not that page.
+ * Marks the current page's row and opens every row holding it. A page at another address than its entry's opens
+ * the entry's row but is not that page.
  */
 export function markCurrent(rows: Row[], current: SiteEntry | null, url: string): Row[] {
   const currentId = current ? keyOf(current) : null;
   return rows.map((r) => {
     const children = markCurrent(r.children, current, url);
     const isEntry = r.id !== null && r.id === currentId;
-    const isCurrent = r.id !== null ? isEntry && r.url === url : r.kind === 'type' && r.url === url;
+    const isCurrent = isEntry && r.url === url;
     return { ...r, children, isCurrent, isOpen: isEntry || isCurrent || children.some((c) => c.isCurrent || c.isOpen) };
   });
 }

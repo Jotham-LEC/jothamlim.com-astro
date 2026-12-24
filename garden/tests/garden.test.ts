@@ -67,7 +67,7 @@ const posts: SiteConfig = {
       title: 'Notes',
       landing: 'notes',
       order: 'date',
-      explorer: 'by-type',
+      explorer: 'none',
       types: { text: 'Text', quote: 'Quote' },
     },
   },
@@ -386,14 +386,13 @@ describe('head and generated files', () => {
       worksFor: [{ '@type': 'Organization', name: 'Firm', url: 'https://firm.test' }],
     });
   });
-  it('points og:url where rel=canonical points, and keeps a listing out of search when asked', () => {
+  it('points og:url where rel=canonical points', () => {
     const republished = head(input(at('/essays/newer')));
     expect(republished.url).toBe('https://x.test/n');
     expect(republished.graph.find((n) => n['@type'] === 'WebPage')!['@id']).toBe(
       'https://garden.test/essays/newer#webpage',
     );
     expect(head(input(at('/essays/older'))).url).toBe('https://garden.test/essays/older');
-    expect(head({ page: null, path: '/x', site, live, overrides: { noindex: true } }).robots).toBe('noindex, follow');
   });
   it('makes a feed body stand alone: absolute addresses, #links to the page, no page-only markup', () => {
     expect(

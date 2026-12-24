@@ -76,10 +76,10 @@ async function run({ page, BASE, check, shots }) {
   await page.click('[data-reader-toggle]');
 
   // Explorer folder toggle
-  const folder = page.locator('#explorer li[data-path="/notes"] button').first();
-  const before = await page.locator('#explorer li[data-path="/notes"]').getAttribute('class');
+  const folder = page.locator('#explorer li[data-path="/essays"] button').first();
+  const before = await page.locator('#explorer li[data-path="/essays"]').getAttribute('class');
   await folder.click();
-  const after = await page.locator('#explorer li[data-path="/notes"]').getAttribute('class');
+  const after = await page.locator('#explorer li[data-path="/essays"]').getAttribute('class');
   check('explorer folder toggles', before !== after);
 
   // The portfolio: each jump link has its section, and it fits a phone.

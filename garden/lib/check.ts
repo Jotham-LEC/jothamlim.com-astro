@@ -138,9 +138,6 @@ export function check(input: CheckInput): string[] {
     : [];
   const routes = new RegExp(
     `^/(${[
-      ...Object.entries(site.collections).flatMap(([c, config]) =>
-        Object.keys(config.types ?? {}).map((t) => `${c}/type/${t}`),
-      ),
       '([\\w-]+/)?feed\\.xml',
       'sitemap-index\\.xml',
       'robots\\.txt',

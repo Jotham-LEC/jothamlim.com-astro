@@ -20,7 +20,7 @@ type HeadInput = {
   site: SiteConfig;
   /** The published entries, for the breadcrumbs and the home page's card. */
   live: SiteEntry[];
-  overrides?: { title?: string | null; description?: string | null; noindex?: boolean };
+  overrides?: { title?: string | null; description?: string | null };
   status?: number;
 };
 
@@ -94,9 +94,8 @@ function canonical(input: HeadInput): string | null {
   return input.page?.seo.canonical ?? url(input);
 }
 
-function robots({ page, overrides, status }: HeadInput): string {
-  const noindex = overrides?.noindex ?? false;
-  return noindex || (status ?? 200) >= 400 ? 'noindex, follow' : ROBOTS_DEFAULT;
+function robots({ status }: HeadInput): string {
+  return (status ?? 200) >= 400 ? 'noindex, follow' : ROBOTS_DEFAULT;
 }
 
 /** `profile` on a home page that says so, `article` for a section's articles, else `website`. */
@@ -251,7 +250,6 @@ export function seoFor(
     status?: number;
     title?: string | null;
     description?: string | null;
-    noindex?: boolean;
   },
 ): Head {
   return head({
@@ -260,7 +258,7 @@ export function seoFor(
     site,
     live,
     status: o.status,
-    overrides: { title: o.title, description: o.description, noindex: o.noindex },
+    overrides: { title: o.title, description: o.description },
   });
 }
 

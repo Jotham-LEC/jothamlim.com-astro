@@ -19,7 +19,7 @@ export function breadcrumbs(url: string, live: SiteEntry[]): Crumb[] {
   return crumbs;
 }
 
-/** The crumbs a page draws: the trail without the page itself. A page with no entry at its address (/notes/2, a type listing) keeps its last crumb, its parent. */
+/** The crumbs a page draws: the trail without the page itself. A page with no entry at its address keeps its last crumb, its parent. */
 export function parents(url: string, live: SiteEntry[]): Crumb[] {
   const crumbs = breadcrumbs(url, live);
   return crumbs.at(-1)?.url === url ? crumbs.slice(0, -1) : crumbs;

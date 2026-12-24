@@ -22,8 +22,8 @@ type Props = {
   info?: PageInfo | null;
   /** The page's address. Never `Astro.url`: `build.format: 'file'` makes that `/x.html`. */
   path: string;
-  /** Head overrides: a title (also renames an entry's later pages), a description, noindex, the HTTP status. */
-  seo?: { title?: string; description?: string; noindex?: boolean; status?: number };
+  /** Head overrides: a title, a description, the HTTP status. */
+  seo?: { title?: string; description?: string; status?: number };
   /** The status line's text. */
   statusline?: string | null;
 };
@@ -36,7 +36,6 @@ const head = seoFor(site, live, {
   status: seo.status ?? 200,
   title: seo.title,
   description: seo.description,
-  noindex: seo.noindex,
 });
 const rows = markCurrent(explorer, page, path);
 const links = headerLinks(live, site, path);

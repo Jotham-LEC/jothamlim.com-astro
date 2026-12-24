@@ -77,7 +77,7 @@ from `lib/seo.ts`.
   `garden()` loads every collection the config lists. `lib/site.ts` types the
   config; a collection's `landing` makes it a section under that page (its
   pages live at `/<landing>/<id>`), `article`, `feed`, `order`, `explorer`
-  (`all`, `by-year`, `by-category`, `by-type`), `categories`, `types` (a
+  (`all`, `by-year`, `by-category`, `none`), `categories`, `types` (a
   collection with types is a stream of posts: paged by date, no "last
   updated") and `graphColour` say the rest. A `by-category` collection's pages go by
   `order`, then A–Z, within each category, and the pager walks them in that
@@ -171,10 +171,10 @@ integration), so `src/pages/` holds only the site's own views. Each reads
   callout; raw HTML is allowed
   (`<img class="wiki-logo-light">`/`-dark` pairs, `<figure class="wiki-pdf">`,
   `<a class="button">`).
-- **A note**: a page in `src/content/notes/`, its id its date
-  and minute (`2025-01-16-1314.md`; never only digits, which `/notes/2`
-  takes), `type: photo` when it shows a picture or video (else `text`, the
-  default); pictures under `src/assets/media/notes/`, a video under
+- **A note**: a page in `src/content/notes/` (`/notes` lists every note),
+  its id its date and minute (`2025-01-16-1314.md`; never only digits:
+  `/notes/2` is a redirect from when the notes were paged), `type: photo`
+  when it shows a picture or video (else `text`, the default); pictures under `src/assets/media/notes/`, a video under
   `public/media/notes/` as a raw `<video>`.
 - **A project** (the portfolio): a page in
   `src/content/projects/` with `category` (`site.config.ts`
@@ -287,7 +287,7 @@ collections, `render()`, `getStaticPaths`/`paginate`, endpoints, `redirects`
 `@astrojs/sitemap`, `@astrojs/rss`, Pagefind
 (`astro-pagefind`), Tailwind through Vite, popovers and dialogs.
 
-Deviations from the old Laravel sites: `/notes/2` instead of `?page=2`;
+Deviations from the old Laravel sites: the notes are one page, not `?page=2`;
 heading ids are GitHub-style; `og:image` is a satori card or the entry's own
 optimised image; feeds carry the page's HTML; no PDF redirects; the search is
 Pagefind; the sitemap is `/sitemap-index.xml`; the 404's host, path and

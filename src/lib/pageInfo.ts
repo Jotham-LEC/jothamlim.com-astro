@@ -12,8 +12,8 @@ export type PageInfo = {
   section: string | null;
   /** The section's title (`Essays`), for the search index. */
   sectionTitle: string | null;
-  feedTitle: string | null;
-  feedUrl: string | null;
+  /** The section's feed, for the page's <link rel="alternate">. */
+  feed: { title: string; url: string } | null;
   isNote: boolean;
   isHome: boolean;
   source: string | null;
@@ -41,8 +41,7 @@ export function pageInfo(entry: SiteEntry, site: SiteConfig): PageInfo {
   return {
     section,
     sectionTitle: section ? (site.collections[section]?.title ?? section) : null,
-    feedTitle: feed?.title ?? null,
-    feedUrl: feed?.url ?? null,
+    feed,
     isNote: site.collections[entry.collection]?.types !== undefined,
     isHome: entry.url === '/',
     source,

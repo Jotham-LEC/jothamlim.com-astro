@@ -1,9 +1,8 @@
-// The entry model the garden works on: every content entry, from any
-// collection of the site, as a SiteEntry with its address and the fields
-// the garden reads (null where a site has no such field), both from the
-// site's config. `toSiteEntry` is
-// the one mapper, used by Astro's loader (load.ts) and the disk scan
-// (scan.ts); a site's views keep their own typed entry for the rest.
+// The entry model lib works on: every content entry, from any collection, as
+// a SiteEntry with its address and the fields lib reads (null where an entry
+// has none). `toSiteEntry` is the one mapper, used by Astro's loader
+// (load.ts) and the disk scan (scan.ts); the views keep Astro's typed entry
+// for the rest.
 import { year } from './dates.ts';
 import type { SiteConfig } from './site.ts';
 
@@ -33,8 +32,6 @@ export type SiteEntry = {
   paragraphs: string[];
   seo: Seo;
   order: number | null;
-  /** A post's type, in a collection with `types` (notes). */
-  type: string | null;
   category: string | null;
 };
 
@@ -86,7 +83,6 @@ const asImage = (value: unknown): SiteEntry['image'] => {
 
 export function toSiteEntry({ collection, id, data, body, rendered }: RawEntry, site: SiteConfig): SiteEntry {
   const paragraphs = (rendered?.metadata?.frontmatter as Record<string, unknown> | undefined)?.paragraphs;
-  const types = site.collections[collection]?.types;
   return {
     collection,
     id,
@@ -101,7 +97,6 @@ export function toSiteEntry({ collection, id, data, body, rendered }: RawEntry, 
     paragraphs: Array.isArray(paragraphs) ? paragraphs.map(String) : [],
     seo: data.seo && typeof data.seo === 'object' ? (data.seo as Seo) : {},
     order: asNumber(data.order),
-    type: types ? (asString(data.type) ?? Object.keys(types)[0] ?? null) : null,
     category: asString(data.category),
   };
 }

@@ -1,7 +1,7 @@
 // Every printed date goes through here, in the display timezone
 // (Asia/Kuala_Lumpur, where the old site printed its UTC dates), with the
 // platform's Intl.DateTimeFormat: the archive rows, eyebrows, note badges,
-// year groups and the terms' date.
+// and year groups.
 const DISPLAY_TIMEZONE = 'Asia/Kuala_Lumpur';
 
 const parts = (date: Date, locale: string, options: Intl.DateTimeFormatOptions): Record<string, string> =>

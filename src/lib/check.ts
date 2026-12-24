@@ -1,15 +1,13 @@
 // The content rules a schema cannot see, one function each (run by tests/site.test.ts).
-// DEV_FILES/wiki/01-content-and-sites.md, "The content check", lists them.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findByKey, keyOf, published, toSiteEntry, type RawEntry, type SiteEntry } from './entry.ts';
+import { findByKey, published, toSiteEntry, type RawEntry, type SiteEntry } from './entry.ts';
 import { firstHeadingDepth, localTargets, wikiLinksIn } from './links.ts';
 import { pathOf, type NavItem, type SiteConfig } from './site.ts';
 import { linkIndex, normaliseTitle, resolveTitle, type LinkIndex } from './linkIndex.ts';
 
 const ID = /^[a-z0-9-]+$/;
-const REFERENCE = /^([a-z_]+)\/([a-z0-9-]+)$/;
 
 type CheckInput = {
   root: URL | string;
@@ -27,8 +25,6 @@ type Context = CheckInput & {
   pathProblem: (path: string) => string | null;
 };
 
-const where = (p: SiteEntry) => p.url;
-
 /** Every collection folder is in the config, every landing page exists, every file name is an id. */
 function checkIds({ site, raws, entries }: Context): string[] {
   const problems: string[] = [];
@@ -42,7 +38,7 @@ function checkIds({ site, raws, entries }: Context): string[] {
   return problems;
 }
 
-/** Every navigation item that names an entry names a published one (the Explorer, header and footer would drop it in silence). */
+/** Every navigation item that names an entry names a published one (the Explorer and header would drop it in silence). */
 function checkNavigation({ site, live }: Context): string[] {
   const navItems = (items: NavItem[]): NavItem[] => items.flatMap((item) => [item, ...navItems(item.children ?? [])]);
   return Object.entries(site.navigation).flatMap(([menu, items]) =>
@@ -69,37 +65,24 @@ function checkLinks({ live, index, pathProblem }: Context): string[] {
   const problems: string[] = [];
   for (const page of live) {
     for (const title of wikiLinksIn(page.body))
-      if (!resolveTitle(index, title)) problems.push(`${where(page)}: [[${title}]] names no published page.`);
+      if (!resolveTitle(index, title)) problems.push(`${page.url}: [[${title}]] names no published page.`);
     for (const target of localTargets(page.body)) {
       const problem = pathProblem(decodeURIComponent(target.split(/[?#]/)[0]!));
-      if (problem) problems.push(`${where(page)}: ${problem}`);
+      if (problem) problems.push(`${page.url}: ${problem}`);
     }
     const depth = firstHeadingDepth(page.body);
     if (depth !== null && depth !== 2)
-      problems.push(`${where(page)}: its first heading is ${'#'.repeat(depth)}; start at ## (the title is the h1).`);
-    if (page.title.startsWith('Sample:')) problems.push(`${where(page)}: a sample page is still here.`);
+      problems.push(`${page.url}: its first heading is ${'#'.repeat(depth)}; start at ## (the title is the h1).`);
+    if (page.title.startsWith('Sample:')) problems.push(`${page.url}: a sample page is still here.`);
   }
   return problems;
 }
 
-/** Every page, drafts too: an ordered collection's page has its `order`; a field naming `collection/id` names another page that exists. */
-function checkReferences({ site, raws, entries }: Context): string[] {
-  const problems: string[] = [];
-  for (const raw of raws) {
-    const page = entries.find((e) => keyOf(e) === keyOf(raw))!;
-    if (site.collections[page.collection]?.order === 'order' && page.order === null)
-      problems.push(`${where(page)}: no order, in an ordered collection.`);
-    for (const [field, value] of Object.entries(raw.data)) {
-      for (const key of [value].flat()) {
-        if (typeof key !== 'string') continue;
-        const m = REFERENCE.exec(key);
-        if (!m || !site.collections[m[1]!]) continue;
-        if (key === keyOf(page)) problems.push(`${where(page)}: its ${field} names itself.`);
-        else if (!findByKey(entries, key)) problems.push(`${where(page)}: its ${field} ${key} names no page.`);
-      }
-    }
-  }
-  return problems;
+/** Every page of an ordered collection, drafts too, has its `order`. */
+function checkOrder({ site, entries }: Context): string[] {
+  return entries
+    .filter((page) => site.collections[page.collection]?.order === 'order' && page.order === null)
+    .map((page) => `${page.url}: no order, in an ordered collection.`);
 }
 
 /** Every title can be linked (remark-wiki-link cannot parse `[`, `]` or `|` inside [[…]]) and is unique, drafts included. */
@@ -107,12 +90,12 @@ function checkTitles({ entries }: Context): string[] {
   const problems: string[] = [];
   for (const page of entries)
     if (/[[\]|]/.test(page.title))
-      problems.push(`${where(page)}: its title "${page.title}" has [, ] or |, so [[wiki links]] cannot name it.`);
+      problems.push(`${page.url}: its title "${page.title}" has [, ] or |, so [[wiki links]] cannot name it.`);
   const seen = new Map<string, string[]>();
   for (const page of entries) {
     const key = normaliseTitle(page.title);
     if (!key) continue;
-    seen.set(key, [...(seen.get(key) ?? []), where(page)]);
+    seen.set(key, [...(seen.get(key) ?? []), page.url]);
   }
   for (const [title, at] of seen)
     if (at.length > 1)
@@ -126,8 +109,8 @@ export function check(input: CheckInput): string[] {
   const entries = raws.map((raw) => toSiteEntry(raw, site));
   const live = published(entries);
   const urls = new Set(live.map((p) => p.url));
-  const inPublic = (file: string) =>
-    fs.existsSync(path.join(dir, 'public', decodeURIComponent(file.split(/[?#]/)[0]!)));
+  // `file` is already decoded and without its ?query or #fragment (its callers see to that).
+  const inPublic = (file: string) => fs.existsSync(path.join(dir, 'public', file));
   // public/'s folders (/media/, /images/…): a link into one names a file, not a page.
   const publicDirs = fs.existsSync(path.join(dir, 'public'))
     ? fs
@@ -149,7 +132,7 @@ export function check(input: CheckInput): string[] {
       return routes.test(p) || urls.has(pathOf(p)) ? null : `${p} is not a page.`;
     },
   };
-  return [checkIds, checkNavigation, checkRedirects, checkLinks, checkReferences, checkTitles].flatMap((rule) =>
+  return [checkIds, checkNavigation, checkRedirects, checkLinks, checkOrder, checkTitles].flatMap((rule) =>
     rule(context),
   );
 }

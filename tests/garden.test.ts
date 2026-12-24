@@ -111,7 +111,7 @@ const at = (url: string) => live.find((e) => e.url === url)!;
 describe('entries', () => {
   it('get their address from the site rule and their fields from the front matter', () => {
     expect(at('/').collection).toBe('pages');
-    expect(at('/essays/older')).toMatchObject({ title: 'Older Essay', type: null });
+    expect(at('/essays/older')).toMatchObject({ title: 'Older Essay' });
     expect(live.map((e) => e.id)).not.toContain('draft');
     expect([urlOf('pages', 'home'), urlOf('pages', 'about'), urlOf('essays', 'x'), urlOf('problems', 'spam')]).toEqual([
       '/',
@@ -122,10 +122,7 @@ describe('entries', () => {
     expect(() => urlOf('talks', 'x')).toThrow('No talks collection');
     expect(
       toSiteEntry({ collection: 'notes', id: 'n', data: { title: 'N', date: '2024-01-01' } }, posts),
-    ).toMatchObject({
-      type: 'text',
-      date: new Date('2024-01-01'),
-    });
+    ).toMatchObject({ date: new Date('2024-01-01') });
   });
   it('describe themselves: seo, description, else the first paragraph past a credit line', () => {
     const column = (data: Record<string, unknown>) =>
@@ -317,8 +314,9 @@ describe('pager, breadcrumbs, info, outline', () => {
   });
   it('describes a page: eyebrow, feed, source', () => {
     const info = pageInfo(at('/essays/older'), site);
-    expect(info).toMatchObject({ eyebrow: '2023-01-02 · 1 min read', feedUrl: '/essays/feed.xml', section: 'essays' });
-    expect(pageInfo(at('/'), site)).toMatchObject({ isHome: true, eyebrow: null, feedUrl: null });
+    expect(info).toMatchObject({ eyebrow: '2023-01-02 · 1 min read', section: 'essays' });
+    expect(info.feed?.url).toBe('/essays/feed.xml');
+    expect(pageInfo(at('/'), site)).toMatchObject({ isHome: true, eyebrow: null, feed: null });
     expect(pageInfo(at('/essays/newer'), site).source).toBe('https://x.test/n');
   });
   it('keeps an outline only from two h2/h3 headings up', () => {
@@ -454,22 +452,19 @@ describe('content check', () => {
   it('passes a sound site', () => {
     expect(run()).toEqual([]);
   });
-  it('flags bad file names, a title [[wiki links]] cannot name, a link to a missing page, a bad reference and a first heading below ##', () => {
+  it('flags bad file names, a title [[wiki links]] cannot name, a link to a missing page and a first heading below ##', () => {
     const problems = run([
       {
         collection: 'essays',
         id: 'Bad_Name',
-        data: { title: 'A [bracketed] title', date: new Date(), related: ['essays/nothing'] },
+        data: { title: 'A [bracketed] title', date: new Date() },
         body: '### Too deep\n\n[[No Such Page]]\n\n~~~\n[[Also Missing]]\n~~~\n\n[x](/nowhere)',
       },
-      { collection: 'essays', id: 'selfish', data: { title: 'Selfish', date: new Date(), related: 'essays/selfish' } },
     ]);
     expect(problems).toContainEqual(expect.stringContaining('name it with [a-z0-9-] only'));
     expect(problems).toContainEqual(expect.stringContaining('has [, ] or |'));
     expect(problems).toContainEqual(expect.stringContaining('[[No Such Page]] names no published page'));
     expect(problems).toContainEqual(expect.stringContaining('/nowhere is not a page'));
-    expect(problems).toContainEqual(expect.stringContaining('its related essays/nothing names no page'));
-    expect(problems).toContainEqual(expect.stringContaining('/essays/selfish: its related names itself'));
     expect(problems).toContainEqual(expect.stringContaining('its first heading is ###; start at ##'));
     expect(problems.join('\n')).not.toContain('Also Missing');
   });

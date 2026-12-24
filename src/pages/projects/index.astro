@@ -36,7 +36,7 @@ const picks = (
       'china-retailers-spruce-stores-price-wars-persist',
     ].map((id) => getEntry('publications', id)),
   )
-).filter((p) => p !== undefined);
+).filter((p): p is NonNullable<typeof p> => p !== undefined && !p.data.draft);
 
 const sections = groups.map(({ handle, title }) => ({ id: handle, title }));
 sections.splice(sections.findIndex((s) => s.id === 'videos') + 1, 0, { id: 'writing', title: 'Writing' });

@@ -1,10 +1,9 @@
 ---
 // The site shell: the head, the header, the Explorer (a drawer below lg, a column from there), the page, the `rail`
-// slot, the palette, the status line and the footer. Slots: default (the page), `rail`, `head`.
+// slot, the palette, the status line and the footer. Slots: default (the page) and `rail`.
 import { Font } from 'astro:assets';
 import { garden, type AstroEntry } from '../lib/load.ts';
 import { site } from '../site.config.ts';
-import type { PageInfo } from '../lib/pageInfo.ts';
 import { headerLinks, markCurrent, menu } from '../lib/explorer.ts';
 import { seoFor } from '../lib/seo.ts';
 import Drawer from '../components/Drawer.astro';
@@ -19,16 +18,16 @@ import '../styles/site.css';
 type Props = {
   /** One of Astro's entries, for an entry's page; omit it for a page without one (the 404). */
   entry?: AstroEntry | null;
-  /** `pageInfo()` of the entry (Entry passes it): the section's feed. */
-  info?: PageInfo | null;
+  /** The section's feed (Entry passes `pageInfo().feed`). */
+  feed?: { title: string; url: string } | null;
   /** The page's address. Never `Astro.url`: `build.format: 'file'` makes that `/x.html`. */
   path: string;
   /** Head overrides: a title, a description, the HTTP status. */
-  seo?: { title?: string; description?: string; status?: number };
+  seo?: { title?: string; status?: number };
   /** The status line's text. */
   statusline?: string | null;
 };
-const { entry = null, info = null, path, seo = {}, statusline = null } = Astro.props;
+const { entry = null, feed = null, path, seo = {}, statusline = null } = Astro.props;
 const { siteEntryOf, live, explorer } = await garden();
 const page = entry ? siteEntryOf(entry) : null;
 const head = seoFor(site, live, {
@@ -36,7 +35,6 @@ const head = seoFor(site, live, {
   path,
   status: seo.status ?? 200,
   title: seo.title,
-  description: seo.description,
 });
 const rows = markCurrent(explorer, page, path);
 const links = headerLinks(live, site, path);
@@ -51,8 +49,7 @@ const gtmId = import.meta.env.PROD ? (site.marketing.gtmId ?? null) : null;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {gtmId && <Gtm id={gtmId} part="head" />}
-    <Head head={head} feed={info?.feedUrl ? { title: info.feedTitle!, url: info.feedUrl } : null} />
-    <slot name="head" />
+    <Head head={head} feed={feed} />
     {/* Before first paint: the chosen theme, and the panels put away last time (reader mode). */}
     <script is:inline>
       (function () {

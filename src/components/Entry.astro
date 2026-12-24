@@ -1,7 +1,6 @@
 ---
 // An entry's page inside the site shell: breadcrumbs, title, outline, body, pager and the rail.
-// Slots: default (the rendered body), `body` (markup in place of it), `before-body` and `after-body` (inside the
-// text), `after-title`, `after-article`, and `head` (into the <head>).
+// Slots: default (the rendered body), `after-title`, `after-body` (inside the text) and `after-article`.
 import { garden, type AstroEntry } from '../lib/load.ts';
 import { site } from '../site.config.ts';
 import { pageInfo } from '../lib/pageInfo.ts';
@@ -38,11 +37,10 @@ const updated = page.updated ?? page.date;
 
 <Layout
   entry={Astro.props.entry}
-  info={info}
+  feed={info.feed}
   path={path}
   statusline={info.readTime ? `${info.readTime} min read` : null}
 >
-  <slot name="head" slot="head" />
   {!info.isHome && <Breadcrumbs url={path} />}
 
   <div data-pagefind-body data-pagefind-meta={info.sectionTitle ? `section:${info.sectionTitle}` : undefined}>
@@ -50,17 +48,10 @@ const updated = page.updated ?? page.date;
     <slot name="after-title" />
     <Outline entries={entries} variant="details" />
 
-    {Astro.slots.has('body') ? (
-      <article>
-        <slot name="body" />
-      </article>
-    ) : (
-      <Prose as="article">
-        <slot name="before-body" />
-        <slot />
-        <slot name="after-body" />
-      </Prose>
-    )}
+    <Prose as="article">
+      <slot />
+      <slot name="after-body" />
+    </Prose>
   </div>
 
   <Pager previous={neighbours.previous} next={neighbours.next} />

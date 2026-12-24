@@ -39,7 +39,7 @@ export type SiteConfig = {
   lang: string;
   /**
    * Public paths: the logo (the owner's portrait, which the JSON-LD names as the Person's `image`; the header draws
-   * the garden's assets/portrait.jpg) and the favicon.
+   * src/assets/portrait.jpg) and the favicon.
    */
   logo: string;
   favicon: string;

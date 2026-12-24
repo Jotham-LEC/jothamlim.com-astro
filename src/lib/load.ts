@@ -1,6 +1,6 @@
 // The site at build time: every collection site.config.ts lists, as SiteEntries, with the Explorer and the graph,
 // worked out once per build (`garden()`). Also the bridge from Astro's entries to them: `AstroEntry`, `urlOf`,
-// `describeEntry`, `siteEntryOf`. DEV_FILES/wiki/01-content-and-sites.md, "Two shapes of one page".
+// `describeEntry`, `siteEntryOf`.
 import { getCollection, getEntry, render, type CollectionEntry, type CollectionKey } from 'astro:content';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { site } from '../site.config.ts';
@@ -43,7 +43,7 @@ export function garden(): Promise<Garden> {
     const entries = collections.flat().map((e) => toSiteEntry(e, site));
     const live = published(entries);
     const byId = new Map(entries.map((e) => [keyOf(e), e]));
-    // The graph's links are this site's pages only, so its own index is enough (a link to the other site is no node).
+    // The graph is the published pages and the links between them.
     const index = linkIndex(live);
     const html = new Map<string, Promise<string>>();
     let container: Promise<AstroContainer> | null = null;

@@ -23,7 +23,7 @@ essay:
 ---
 title: Why I write
 date: 2026-10-22
-description: One line, for search results and the share card.
+description: One line, for search results and link previews.
 image: ../../assets/media/essays/why-i-write/cover.jpg
 ---
 

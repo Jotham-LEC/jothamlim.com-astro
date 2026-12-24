@@ -1,18 +1,16 @@
-// What a page's generated share card says: the section it sits in (or the
-// site's host for a root page) as the label, its title, its description, the
-// site's name (the portrait is the card's own).
-import { isSectionPage, type SiteEntry } from './entry.ts';
+// What a page's generated share card says: where the page sits, as a path
+// from the home page (`~`, `~/essays`), its title, and whose site it is.
+import type { SiteEntry } from './entry.ts';
 import type { CardInput } from './ogCard.ts';
-import { description, ogTitle } from './seo.ts';
+import { ogTitle } from './seo.ts';
 import type { SiteConfig } from './site.ts';
 
 export function cardFor(page: SiteEntry, site: SiteConfig, live: SiteEntry[]): CardInput {
-  const section = isSectionPage(page, site) ? (site.collections[page.collection]?.title ?? null) : null;
-  const input = { page, path: page.url, site, live };
+  const parent = page.url.split('/').slice(1, -1).join('/');
   return {
-    label: section ?? new URL(site.url).host,
-    title: ogTitle(input),
-    description: description(input),
-    url: site.name,
+    path: parent ? `~/${parent}` : '~',
+    title: ogTitle({ page, path: page.url, site, live }),
+    name: site.name,
+    domain: new URL(site.url).host,
   };
 }

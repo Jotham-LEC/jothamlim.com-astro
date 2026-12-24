@@ -58,7 +58,7 @@ from `lib/seo.ts`.
   `<Layout entry>`, which look up the rest; no view awaits `garden()`
   (the feed endpoints do, to hand it to `lib/feed.ts`).
   `descriptionOf(entry)` (`lib/entry.ts`) is what a page is about everywhere:
-  the head, the share card, llms.txt and listing cards. A view gets it with
+  the head, llms.txt and listing cards. A view gets it with
   `describeEntry(entry)` (`lib/load.ts`), the one bridge from an Astro entry to
   its SiteEntry, since the opening paragraphs exist only there; for order it
   sorts on `entry.data` (`order`, the title with `naturalCompare`).
@@ -137,7 +137,7 @@ Besides the views, `src/pages/` holds these pages and endpoints.
 | `/graph.json` | `graph.json.ts` | the pages and links the rail's graph draws (`lib/graph.ts`) |
 | `/llms.txt` | `llms.txt.ts` | the site for language models (`lib/textFiles.ts`) |
 | `/og.png` | `og.png.ts` | the home page's share card (`lib/ogCard.ts`) |
-| `/og/<path>.png` | `og/[...uri].png.ts` | every other page's share card |
+| `/og/<path>.png` | `og/[...uri].png.ts` | the share card of every other page without a picture of its own (`~/section`, the title, the portrait and name) |
 | `/robots.txt` | `robots.txt.ts` | the base file: every crawler allowed, and the sitemap (`lib/textFiles.ts`); which bots to turn away is the zone's, not the repo's |
 
 ## Recipes

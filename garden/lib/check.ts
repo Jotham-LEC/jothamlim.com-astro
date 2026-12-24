@@ -137,13 +137,7 @@ export function check(input: CheckInput): string[] {
         .map((d) => `/${d.name}/`)
     : [];
   const routes = new RegExp(
-    `^/(${[
-      '([\\w-]+/)?feed\\.xml',
-      'sitemap-index\\.xml',
-      'robots\\.txt',
-      'graph\\.json',
-      'llms\\.txt',
-    ].join('|')})$`,
+    `^/(${['([\\w-]+/)?feed\\.xml', 'sitemap-index\\.xml', 'robots\\.txt', 'graph\\.json', 'llms\\.txt'].join('|')})$`,
   );
   const context: Context = {
     ...input,
